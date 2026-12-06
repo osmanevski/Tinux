@@ -6,6 +6,11 @@ import GhosttyKit
 /// The base class for all standalone, "normal" terminal windows. This sets the basic
 /// style and configuration of the window based on the app configuration.
 class TerminalWindow: NSWindow {
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        if TarayiciWeb.reddet(responder) { return false } // Tinux: ajan odak çalmaz
+        return super.makeFirstResponder(responder)
+    }
+
     /// Posted when a terminal window awakes from nib.
     static let terminalDidAwake = Notification.Name("TerminalWindowDidAwake")
 

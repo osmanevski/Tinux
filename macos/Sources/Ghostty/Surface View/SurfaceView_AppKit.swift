@@ -2310,6 +2310,7 @@ extension Ghostty.SurfaceView {
     ]
 
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        if TinuxBirak.kabulEder(sender, self) { return .copy } // Tinux
         guard let types = sender.draggingPasteboard.types else { return [] }
 
         // If the dragging object contains none of our types then we return none.
@@ -2324,6 +2325,7 @@ extension Ghostty.SurfaceView {
     }
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        if TinuxBirak.devral(sender, self) { return true } // Tinux
         let pb = sender.draggingPasteboard
 
         let content = pb.getOpinionatedStringContents()

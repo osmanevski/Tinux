@@ -74,18 +74,23 @@ struct AboutView: View {
 
     var body: some View {
         VStack(alignment: .center) {
-            CyclingIconView()
+            // Tinux: kendi simgesi; Ghostty'nin dönen simgeleri yerine.
+            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 128, height: 128)
 
             VStack(alignment: .center, spacing: 32) {
                 VStack(alignment: .center, spacing: 8) {
-                    Text("Ghostty")
+                    Text(TinuxAd.ad)
                         .bold()
                         .font(.title)
-                    Text("Fast, native, feature-rich terminal \nemulator pushing modern features.")
+                    Text("Oturum kenar çubuklu terminal. Ghostty tabanlıdır:\nGhostty © Mitchell Hashimoto, Ghostty katkıcıları · MIT lisansı")
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .font(.caption)
                         .tint(.secondary)
+                        .opacity(0.8)
+                    // Tinux: taban Ghostty sürümü ve bilinen en son kararlı sürüm (TinuxGhosttyTakip.swift).
+                    Text(GhosttyTakip.ortak.hakkindaSatiri)
+                        .font(.caption)
                         .opacity(0.8)
                 }
                 .textSelection(.enabled)

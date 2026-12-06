@@ -1,0 +1,4176 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@  %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@  %2$@"
+          }
+        }
+      }
+    },
+    "%@ (%lld s ago)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$lld sn önce)"
+          }
+        }
+      }
+    },
+    "%@ (and its subdomains) is no longer synced in either direction. Copies synced earlier stay on the other side." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (ve alt alan adları) artık hiçbir yönde eşitlenmiyor. Önceden eşitlenmiş kopyalar karşı tarafta kalır."
+          }
+        }
+      }
+    },
+    "%@ <selector|@ref>" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ <seçici|@ref>"
+          }
+        }
+      }
+    },
+    "%@ <selector|@ref> <text>" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ <seçici|@ref> <metin>"
+          }
+        }
+      }
+    },
+    "%@ Settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Ayarları"
+          }
+        }
+      }
+    },
+    "%@ Sidebar" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Kenar Çubuğu"
+          }
+        }
+      }
+    },
+    "%@ closed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kapatıldı"
+          }
+        }
+      }
+    },
+    "%@ closed (page and sign-ins are kept; `open` shows it again)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kapatıldı (sayfa ve girişler korunur; `open` yeniden gösterir)"
+          }
+        }
+      }
+    },
+    "%@ is not on the sync exclusion list" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ eşitleme dışı listesinde değil"
+          }
+        }
+      }
+    },
+    "%@ is synced again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yeniden eşitleniyor."
+          }
+        }
+      }
+    },
+    "%@ s" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sn"
+          }
+        }
+      }
+    },
+    "%@ selected" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ seçildi"
+          }
+        }
+      }
+    },
+    "%@ sidebar (⌥⌘O)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kenar çubuğu (⌥⌘O)"
+          }
+        }
+      }
+    },
+    "%@ unreachable" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ makinesine ulaşılamıyor"
+          }
+        }
+      }
+    },
+    "%@ window @ %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ penceresi @ %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ ago" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ önce"
+          }
+        }
+      }
+    },
+    "%@ · no tmux" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · tmux yok"
+          }
+        }
+      }
+    },
+    "%@%@ goes to the browser's machine (%@), not to the calling machine (%@). For a server on %@: use that machine's network name, or run `ssh -L %lld:localhost:%lld <%@>` on this Mac." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@ tarayıcının makinesine (%3$@) gider, çağıran makineye (%4$@) değil. %5$@ üzerindeki bir sunucu için: o makinenin ağ adını kullan ya da bu Mac'te `ssh -L %6$lld:localhost:%7$lld <%8$@>` çalıştır."
+          }
+        }
+      }
+    },
+    "%@.app is not installed on %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ makinesinde %1$@.app kurulu değil"
+          }
+        }
+      }
+    },
+    "%@: could not list (%@)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: listelenemedi (%2$@)"
+          }
+        }
+      }
+    },
+    "%@: no readable ssh host key (is Remote Login on?)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: okunabilir ssh sunucu anahtarı yok (Uzaktan Giriş açık mı?)"
+          }
+        }
+      }
+    },
+    "%@: starting a new session…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: yeni oturum başlatılıyor…"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld sub-agents running" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld alt ajan çalışıyor"
+          }
+        }
+      }
+    },
+    "%lldd" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld g"
+          }
+        }
+      }
+    },
+    "%lldh" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sa"
+          }
+        }
+      }
+    },
+    "%lldm" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dk"
+          }
+        }
+      }
+    },
+    "%llds" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sn"
+          }
+        }
+      }
+    },
+    "(already paired)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(zaten eşleşmiş)"
+          }
+        }
+      }
+    },
+    "(click)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(tıkla)"
+          }
+        }
+      }
+    },
+    "(console empty)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(konsol boş)"
+          }
+        }
+      }
+    },
+    "(first of %lld matches)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(%lld eşleşmeden ilki)"
+          }
+        }
+      }
+    },
+    "(no browsers)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(tarayıcı yok)"
+          }
+        }
+      }
+    },
+    "(no errors)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(hata yok)"
+          }
+        }
+      }
+    },
+    "(no visible elements on the page)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(sayfada görünür öğe yok)"
+          }
+        }
+      }
+    },
+    "(none)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(yok)"
+          }
+        }
+      }
+    },
+    "(this Mac)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(bu Mac)"
+          }
+        }
+      }
+    },
+    "(truncated: narrow it with --interactive, --compact, --depth or --selector)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(kısaltıldı: --interactive, --compact, --depth ya da --selector ile daralt)"
+          }
+        }
+      }
+    },
+    "(⌘-click)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(⌘-tıkla)"
+          }
+        }
+      }
+    },
+    "(⌥-click)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(⌥-tıkla)"
+          }
+        }
+      }
+    },
+    "(⌥⇧-click)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(⌥⇧-tıkla)"
+          }
+        }
+      }
+    },
+    ", frontmost" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", önde"
+          }
+        }
+      }
+    },
+    "--fn condition" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "--fn koşulu"
+          }
+        }
+      }
+    },
+    "--full is not supported: visible area only" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "--full desteklenmiyor: yalnız görünen alan"
+          }
+        }
+      }
+    },
+    "-i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "-i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes"
+          }
+        }
+      }
+    },
+    "1. On the iPhone, open Tinux and tap Scan (or point the Camera at the code)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. iPhone'da Tinux'u aç ve Tara'ya dokun (ya da Kamera'yı koda tut)."
+          }
+        }
+      }
+    },
+    "2. On the phone, tap “Send key to Mac” and choose this Mac in AirDrop." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Telefonda “Anahtarı Mac'e gönder”e dokun ve AirDrop'ta bu Mac'i seç."
+          }
+        }
+      }
+    },
+    "3. Confirm here. Then tap Connect on the phone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Burada onayla. Sonra telefonda Bağlan'a dokun."
+          }
+        }
+      }
+    },
+    "A new Tinux version is available" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni bir Tinux sürümü çıktı"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekle"
+          }
+        }
+      }
+    },
+    "Add a Mac or Linux box you reach with ssh. Its tmux sessions appear in the sidebar next to this Mac's." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh ile ulaştığın bir Mac ya da Linux makinesi ekle. tmux oturumları kenar çubuğunda bu Mac'inkilerin yanında görünür."
+          }
+        }
+      }
+    },
+    "Add a machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makine ekle"
+          }
+        }
+      }
+    },
+    "Add a machine…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makine ekle…"
+          }
+        }
+      }
+    },
+    "Address" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres"
+          }
+        }
+      }
+    },
+    "Address or search" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adres ya da arama"
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelişmiş"
+          }
+        }
+      }
+    },
+    "Agent skill" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan becerisi"
+          }
+        }
+      }
+    },
+    "Agents" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajanlar"
+          }
+        }
+      }
+    },
+    "Agents select this browser with `%@ browser --tab %@`" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajanlar bu tarayıcıyı `%1$@ browser --tab %2$@` ile seçer"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görünüm"
+          }
+        }
+      }
+    },
+    "Asking the machines for their addresses and host keys…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makinelerden adresleri ve sunucu anahtarları isteniyor…"
+          }
+        }
+      }
+    },
+    "Asks GitHub (github.com/%@) once a day, without cookies or any information about you. Tinux never downloads or installs anything by itself." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde bir kez GitHub'a sorar (github.com/%@); çerez ya da seninle ilgili hiçbir bilgi göndermez. Tinux kendiliğinden hiçbir şey indirmez ya da kurmaz."
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri"
+          }
+        }
+      }
+    },
+    "Based on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temel aldığı"
+          }
+        }
+      }
+    },
+    "Based on Ghostty %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty %@ tabanlı"
+          }
+        }
+      }
+    },
+    "Based on Ghostty %@ · %@ available" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty %1$@ tabanlı · %2$@ çıktı"
+          }
+        }
+      }
+    },
+    "Bring forward" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öne getir"
+          }
+        }
+      }
+    },
+    "Browser" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı"
+          }
+        }
+      }
+    },
+    "Browser: while Tinux runs it keeps an ssh connection with a reverse Unix socket in ~/.tinux/tarayici on that machine (folder 0700, socket 0600; removed when the connection ends), so `tinux browser` there reaches this Mac's panel. Connect command: used instead of `ssh -t` for terminal panes; {cmd} is the remote command, {host} the destination." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı: Tinux çalıştığı sürece o makinedeki ~/.tinux/tarayici içinde ters Unix soketli bir ssh bağlantısı tutar (klasör 0700, soket 0600; bağlantı bitince silinir), böylece oradaki `tinux browser` bu Mac'in paneline ulaşır. Bağlanma komutu: terminal bölmeleri için `ssh -t` yerine kullanılır; {cmd} uzak komut, {host} hedeftir."
+          }
+        }
+      }
+    },
+    "CLI protocol %lld, %@ protocol %lld: update the CLI" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CLI protokolü %1$lld, %2$@ protokolü %3$lld: CLI'yi güncelle"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazgeç"
+          }
+        }
+      }
+    },
+    "Check now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi Denetle"
+          }
+        }
+      }
+    },
+    "Click: bring forward" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tıkla: öne getir"
+          }
+        }
+      }
+    },
+    "Click: open in this pane (brings it forward if open) · ⌥-click: split right · ⌥⇧-click: split down · ⌘-click: new tab\nDrag onto a pane: splits toward the edge you drop on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tıkla: bu bölmede aç (açıksa öne getirir) · ⌥-tıkla: sağa böl · ⌥⇧-tıkla: aşağı böl · ⌘-tıkla: yeni sekme\nBir bölmenin üzerine sürükle: bıraktığın kenara doğru böler"
+          }
+        }
+      }
+    },
+    "Clipboard %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pano %@"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        }
+      }
+    },
+    "Close Browser (⌥⌘B)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcıyı Kapat (⌥⌘B)"
+          }
+        }
+      }
+    },
+    "Close the browser (⌥⌘B)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcıyı kapat (⌥⌘B)"
+          }
+        }
+      }
+    },
+    "Close this session on %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ üzerindeki bu oturum kapatılsın mı?"
+          }
+        }
+      }
+    },
+    "Close this terminal pane?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu terminal bölmesi kapatılsın mı?"
+          }
+        }
+      }
+    },
+    "Close…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat…"
+          }
+        }
+      }
+    },
+    "Code %@ · %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kod %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Colour" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renk"
+          }
+        }
+      }
+    },
+    "Command line tool" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut satırı aracı"
+          }
+        }
+      }
+    },
+    "Connect command (optional)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlanma komutu (isteğe bağlı)"
+          }
+        }
+      }
+    },
+    "Connection" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı"
+          }
+        }
+      }
+    },
+    "Cookie sync" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çerez eşitleme"
+          }
+        }
+      }
+    },
+    "Cookie sync: %@\nLast sync: %@\n`%@ browser sync status`" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çerez eşitleme: %1$@\nSon eşitleme: %2$@\n`%3$@ browser sync status`"
+          }
+        }
+      }
+    },
+    "Copies one file to ~/.local/bin/%@ on %@ (Python script, no other changes). Agents there can then drive this Mac's browser panel through the ssh bridge." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ üzerinde ~/.local/bin/%1$@ konumuna tek bir dosya kopyalar (Python betiği, başka değişiklik yok). Oradaki ajanlar böylece ssh köprüsü üzerinden bu Mac'in tarayıcı panelini sürebilir."
+          }
+        }
+      }
+    },
+    "Copy or send it from the phone again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefondan yeniden kopyala ya da gönder."
+          }
+        }
+      }
+    },
+    "Could not check for updates" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellemeler denetlenemedi"
+          }
+        }
+      }
+    },
+    "Could not close" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapatılamadı"
+          }
+        }
+      }
+    },
+    "Could not install" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulamadı"
+          }
+        }
+      }
+    },
+    "Could not open" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açılamadı"
+          }
+        }
+      }
+    },
+    "Could not open a split" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölme açılamadı"
+          }
+        }
+      }
+    },
+    "Could not open a tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekme açılamadı"
+          }
+        }
+      }
+    },
+    "Could not open the viewer pane" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüleyici bölmesi açılamadı"
+          }
+        }
+      }
+    },
+    "Could not read %@: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ okunamadı: %2$@"
+          }
+        }
+      }
+    },
+    "Could not read the dropped file" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bırakılan dosya okunamadı"
+          }
+        }
+      }
+    },
+    "Could not read the key file" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtar dosyası okunamadı"
+          }
+        }
+      }
+    },
+    "Could not remove" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılamadı"
+          }
+        }
+      }
+    },
+    "Could not replace the pane" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölme değiştirilemedi"
+          }
+        }
+      }
+    },
+    "Could not save %@: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kaydedilemedi: %2$@"
+          }
+        }
+      }
+    },
+    "Could not send the file to %@ (%@); pasted the local path." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya %1$@ makinesine gönderilemedi (%2$@); yerel yol yapıştırıldı."
+          }
+        }
+      }
+    },
+    "Could not start a session" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum başlatılamadı"
+          }
+        }
+      }
+    },
+    "Creates a link %@ → %@. Make sure ~/.local/bin is on your PATH. An existing file there is replaced." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@ bağlantısını oluşturur. ~/.local/bin'in PATH'inde olduğundan emin ol. Orada var olan dosyanın yerine geçer."
+          }
+        }
+      }
+    },
+    "Deletes its line from ~/.ssh/authorized_keys on %@. The phone can no longer connect there." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ üzerindeki ~/.ssh/authorized_keys dosyasından satırını siler. Telefon artık oraya bağlanamaz."
+          }
+        }
+      }
+    },
+    "Destinations are what you would type after `ssh`: a host name, user@host, an IP, or an alias from ~/.ssh/config (your ssh config applies). With several, the first one that answers is used (e.g. home network first, then Tailscale)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefler `ssh`'den sonra yazacağın şeylerdir: bir sunucu adı, kullanıcı@sunucu, bir IP ya da ~/.ssh/config'deki bir takma ad (ssh ayarların geçerlidir). Birden fazlaysa ilk yanıt veren kullanılır (ör. önce ev ağı, sonra Tailscale)."
+          }
+        }
+      }
+    },
+    "Don't remind me about this version" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürüm için bir daha hatırlatma"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
+          }
+        }
+      }
+    },
+    "Drop onto a terminal pane." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir terminal bölmesinin üzerine bırak."
+          }
+        }
+      }
+    },
+    "Exclude" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç tut"
+          }
+        }
+      }
+    },
+    "Expected the key file from the Tinux iPhone app or a line starting with ssh-ed25519." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux iPhone uygulamasından gelen anahtar dosyası ya da ssh-ed25519 ile başlayan bir satır bekleniyordu."
+          }
+        }
+      }
+    },
+    "Failed to load: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüklenemedi: %@"
+          }
+        }
+      }
+    },
+    "Files with the same name can't be sent together; pasted the local path." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı adlı dosyalar birlikte gönderilemez; yerel yol yapıştırıldı."
+          }
+        }
+      }
+    },
+    "Flick speed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fırlatma hızı"
+          }
+        }
+      }
+    },
+    "Fonts, colours, key bindings and everything else about the terminal itself are Ghostty settings (~/.config/ghostty/config)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazı tipleri, renkler, tuş atamaları ve terminalin kendisiyle ilgili her şey Ghostty ayarıdır (~/.config/ghostty/config)."
+          }
+        }
+      }
+    },
+    "Forward" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İleri"
+          }
+        }
+      }
+    },
+    "From each machine's ~/.ssh/authorized_keys (lines marked tinux-telefon). Same as `tinux phone list` on that machine." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her makinenin ~/.ssh/authorized_keys dosyasından (tinux-telefon işaretli satırlar). O makinede `tinux phone list` ile aynı."
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genel"
+          }
+        }
+      }
+    },
+    "Ghostty" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty"
+          }
+        }
+      }
+    },
+    "Ghostty %@ is out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty %@ çıktı"
+          }
+        }
+      }
+    },
+    "Group by" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruplama"
+          }
+        }
+      }
+    },
+    "Headless backup browser" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başsız yedek tarayıcı"
+          }
+        }
+      }
+    },
+    "Hide (Settings still has these)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizle (Ayarlar'da duruyor)"
+          }
+        }
+      }
+    },
+    "Hide sub-agents" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt ajanları gizle"
+          }
+        }
+      }
+    },
+    "Horizontal strictness" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yatay kesinlik"
+          }
+        }
+      }
+    },
+    "Icon" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simge"
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boşta"
+          }
+        }
+      }
+    },
+    "In the focused pane" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odaktaki bölmede"
+          }
+        }
+      }
+    },
+    "Inspector: right-click the page → Inspect Element" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denetçi: sayfada sağ tıkla → Öğeyi Denetle"
+          }
+        }
+      }
+    },
+    "Install" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kur"
+          }
+        }
+      }
+    },
+    "Install `%@` on %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`%1$@`, %2$@ üzerine kurulsun mu?"
+          }
+        }
+      }
+    },
+    "Install `%@` there…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`%@` komutunu oraya kur…"
+          }
+        }
+      }
+    },
+    "Install in a new tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni sekmede kur"
+          }
+        }
+      }
+    },
+    "Install the `%@` command?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`%@` komutu kurulsun mu?"
+          }
+        }
+      }
+    },
+    "Install the browser skill?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı becerisi kurulsun mu?"
+          }
+        }
+      }
+    },
+    "Installed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurulu"
+          }
+        }
+      }
+    },
+    "Install…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kur…"
+          }
+        }
+      }
+    },
+    "Its sessions leave the sidebar. Nothing changes on the machine itself (paired phones stay authorized there; remove them under Phones first if you want)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturumları kenar çubuğundan çıkar. Makinenin kendisinde hiçbir şey değişmez (eşleşmiş telefonlar orada yetkili kalır; istersen önce Telefonlar bölümünden kaldır)."
+          }
+        }
+      }
+    },
+    "Keeps the sign-ins of this Mac's browser panel and the headless backup browser on the chosen machine in sync, over the same ssh connection. That machine needs Tinux installed and \"This machine is a backup machine\" turned on there. Values never appear in logs or command output." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac'teki tarayıcı panelinin girişleriyle seçilen makinedeki başsız yedek tarayıcının girişlerini aynı ssh bağlantısı üzerinden eşit tutar. O makinede Tinux kurulu ve \"Bu makine bir yedek makinesi\" açık olmalı. Değerler hiçbir zaman günlüklerde ya da komut çıktısında görünmez."
+          }
+        }
+      }
+    },
+    "Key fingerprint (compare with the phone):\n%@\n\nAdds one line (restrict,pty: terminal only, no forwarding) to ~/.ssh/authorized_keys on: %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtar parmak izi (telefondakiyle karşılaştır):\n%1$@\n\nŞu makinelerde ~/.ssh/authorized_keys dosyasına tek satır ekler (restrict,pty: yalnız terminal, yönlendirme yok): %2$@."
+          }
+        }
+      }
+    },
+    "Last checked" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son denetim"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha Sonra"
+          }
+        }
+      }
+    },
+    "Latest Ghostty" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En son Ghostty"
+          }
+        }
+      }
+    },
+    "Latest release" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son sürüm"
+          }
+        }
+      }
+    },
+    "Let agents on this machine use the browser panel" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu makinedeki ajanlar tarayıcı panelini kullanabilsin"
+          }
+        }
+      }
+    },
+    "Loading…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yükleniyor…"
+          }
+        }
+      }
+    },
+    "Looked for ~/.claude, ~/.gemini/skills, ~/.agents/skills and ~/.codex/skills." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~/.claude, ~/.gemini/skills, ~/.agents/skills ve ~/.codex/skills arandı."
+          }
+        }
+      }
+    },
+    "Machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makine"
+          }
+        }
+      }
+    },
+    "Machine colours are set per machine (Machines). The sidebar's transparency follows Ghostty's background-opacity." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makine renkleri her makine için ayrı ayarlanır (Makineler). Kenar çubuğunun saydamlığı Ghostty'nin background-opacity ayarını izler."
+          }
+        }
+      }
+    },
+    "Machines" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makineler"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad"
+          }
+        }
+      }
+    },
+    "Name not found: %@. Check the address or your ~/.ssh/config." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ad bulunamadı: %@. Adresi ya da ~/.ssh/config dosyanı kontrol et."
+          }
+        }
+      }
+    },
+    "Never sync these domains" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu alan adlarını hiç eşitleme"
+          }
+        }
+      }
+    },
+    "New machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni makine"
+          }
+        }
+      }
+    },
+    "New session" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni oturum"
+          }
+        }
+      }
+    },
+    "New session on %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni oturum: %@"
+          }
+        }
+      }
+    },
+    "New session on %@ (menu: other machines, grouping, settings)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni oturum: %@ (menü: diğer makineler, gruplama, ayarlar)"
+          }
+        }
+      }
+    },
+    "New sessions start in" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni oturumların başladığı yer"
+          }
+        }
+      }
+    },
+    "No agent tool found" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan aracı bulunamadı"
+          }
+        }
+      }
+    },
+    "No answer (timed out)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıt yok (zaman aşımı)."
+          }
+        }
+      }
+    },
+    "No answer from GitHub. Check your network and try again." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub'dan yanıt yok. Ağ bağlantını kontrol edip yeniden dene."
+          }
+        }
+      }
+    },
+    "No answer. Is the machine awake and on the same network (or tailnet)?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıt yok. Makine uyanık ve aynı ağda (ya da tailnet'te) mi?"
+          }
+        }
+      }
+    },
+    "No other machines yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz başka makine yok"
+          }
+        }
+      }
+    },
+    "No paired phones" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşmiş telefon yok"
+          }
+        }
+      }
+    },
+    "No ssh destination. Enter one, e.g. `studio`, `alice@studio.local` or an IP address." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh hedefi yok. Bir tane gir, örneğin `studio`, `alice@studio.local` ya da bir IP adresi."
+          }
+        }
+      }
+    },
+    "No tmux sessions" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tmux oturumu yok"
+          }
+        }
+      }
+    },
+    "Nobody (off)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbiri (kapalı)"
+          }
+        }
+      }
+    },
+    "Not a Tinux phone key" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux telefon anahtarı değil"
+          }
+        }
+      }
+    },
+    "Nothing answers ssh there. Is Remote Login (sshd) turned on, and is the port right?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orada ssh'ye yanıt veren yok. Uzaktan Giriş (sshd) açık mı, bağlantı noktası doğru mu?"
+          }
+        }
+      }
+    },
+    "On the phone, tap Connect." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefonda Bağlan'a dokun."
+          }
+        }
+      }
+    },
+    "Open Ghostty configuration (terminal settings)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghostty yapılandırmasını aç (terminal ayarları)"
+          }
+        }
+      }
+    },
+    "Open Release Page" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm Sayfasını Aç"
+          }
+        }
+      }
+    },
+    "Open in a window" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pencerede aç"
+          }
+        }
+      }
+    },
+    "Open in new tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni sekmede aç"
+          }
+        }
+      }
+    },
+    "Open in new window" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni pencerede aç"
+          }
+        }
+      }
+    },
+    "Open in this pane" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bölmede aç"
+          }
+        }
+      }
+    },
+    "Open on screen: click brings it forward" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekranda açık: tıklayınca öne gelir"
+          }
+        }
+      }
+    },
+    "Open the browser (⌥⌘B)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcıyı aç (⌥⌘B)"
+          }
+        }
+      }
+    },
+    "Opening edge" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açılış kenarı"
+          }
+        }
+      }
+    },
+    "Pair" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleştir"
+          }
+        }
+      }
+    },
+    "Pair a phone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon eşleştir"
+          }
+        }
+      }
+    },
+    "Pair a phone…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon eşleştir…"
+          }
+        }
+      }
+    },
+    "Pair “%@”?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” eşleştirilsin mi?"
+          }
+        }
+      }
+    },
+    "Paired phones" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşmiş telefonlar"
+          }
+        }
+      }
+    },
+    "Pairing failed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleştirme başarısız"
+          }
+        }
+      }
+    },
+    "Phone paired" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefon eşleştirildi"
+          }
+        }
+      }
+    },
+    "Phones" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefonlar"
+          }
+        }
+      }
+    },
+    "Quit the backup after %lld idle minutes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yedeği %lld dakika boşta kalınca kapat"
+          }
+        }
+      }
+    },
+    "Receiving file…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya alınıyor…"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenile"
+          }
+        }
+      }
+    },
+    "Release notes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm notları"
+          }
+        }
+      }
+    },
+    "Released: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yayın tarihi: %@"
+          }
+        }
+      }
+    },
+    "Reload" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenile"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır"
+          }
+        }
+      }
+    },
+    "Remove %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kaldırılsın mı?"
+          }
+        }
+      }
+    },
+    "Remove the machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makineyi kaldır"
+          }
+        }
+      }
+    },
+    "Remove “%@” from %@?" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”, %2$@ üzerinden kaldırılsın mı?"
+          }
+        }
+      }
+    },
+    "Remove…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldır…"
+          }
+        }
+      }
+    },
+    "Reset Zoom" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakınlaştırmayı Sıfırla"
+          }
+        }
+      }
+    },
+    "Reset colours" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renkleri sıfırla"
+          }
+        }
+      }
+    },
+    "Reset gesture" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hareketi sıfırla"
+          }
+        }
+      }
+    },
+    "Row tint" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satır rengi"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydet"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara"
+          }
+        }
+      }
+    },
+    "Select a machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir makine seç"
+          }
+        }
+      }
+    },
+    "Selection" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçim"
+          }
+        }
+      }
+    },
+    "Sending to %@…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ makinesine gönderiliyor…"
+          }
+        }
+      }
+    },
+    "Sessions waiting for you" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni bekleyen oturumlar"
+          }
+        }
+      }
+    },
+    "Settings file" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayar dosyası"
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar…"
+          }
+        }
+      }
+    },
+    "Show in Finder" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder'da Göster"
+          }
+        }
+      }
+    },
+    "Show pairing code" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleştirme kodunu göster"
+          }
+        }
+      }
+    },
+    "Show sub-agents" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt ajanları göster"
+          }
+        }
+      }
+    },
+    "Show the sidebar (⌥⌘O)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğunu göster (⌥⌘O)"
+          }
+        }
+      }
+    },
+    "Show this machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu makineyi göster"
+          }
+        }
+      }
+    },
+    "Shown in the sidebar when sessions from several machines are listed." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğunda birden fazla makinenin oturumları listelendiğinde gösterilir."
+          }
+        }
+      }
+    },
+    "Sidebar" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar Çubuğu"
+          }
+        }
+      }
+    },
+    "Sidebar colours" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğu renkleri"
+          }
+        }
+      }
+    },
+    "Split down" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşağı böl"
+          }
+        }
+      }
+    },
+    "Split left" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sola böl"
+          }
+        }
+      }
+    },
+    "Split right" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağa böl"
+          }
+        }
+      }
+    },
+    "Split up" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yukarı böl"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durdur"
+          }
+        }
+      }
+    },
+    "Sub-agent (background). Click: follow its transcript in a viewer pane (read-only) · ⌥ right · ⌥⇧ down · ⌘ new tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt ajan (arka planda). Tıkla: dökümünü bir görüntüleyici bölmesinde izle (salt okunur) · ⌥ sağa · ⌥⇧ aşağı · ⌘ yeni sekme"
+          }
+        }
+      }
+    },
+    "Sub-agent (foreground). Click: follow its transcript in a viewer pane (read-only) · ⌥ right · ⌥⇧ down · ⌘ new tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt ajan (ön planda). Tıkla: dökümünü bir görüntüleyici bölmesinde izle (salt okunur) · ⌥ sağa · ⌥⇧ aşağı · ⌘ yeni sekme"
+          }
+        }
+      }
+    },
+    "Subdomains are included. Copies synced before you excluded a domain stay on the other side." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt alan adları da dahildir. Bir alan adını hariç tutmadan önce eşitlenmiş kopyalar karşı tarafta kalır."
+          }
+        }
+      }
+    },
+    "Swipe distance" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydırma mesafesi"
+          }
+        }
+      }
+    },
+    "Sync cookies with" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çerezleri şununla eşitle"
+          }
+        }
+      }
+    },
+    "Sync is on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşitleme açık"
+          }
+        }
+      }
+    },
+    "Tabs aren't available in this mode; split right instead." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kipte sekme kullanılamıyor; bunun yerine sağa bölündü."
+          }
+        }
+      }
+    },
+    "Tell me about new Ghostty releases" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Ghostty sürümlerini bana bildir"
+          }
+        }
+      }
+    },
+    "Tell me about new Tinux releases" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Tinux sürümlerini bana bildir"
+          }
+        }
+      }
+    },
+    "Test connection" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantıyı dene"
+          }
+        }
+      }
+    },
+    "Testing…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneniyor…"
+          }
+        }
+      }
+    },
+    "The CLI is missing from the app" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CLI uygulamada yok"
+          }
+        }
+      }
+    },
+    "The agent viewer script is missing from the app" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan görüntüleyici betiği uygulamada yok"
+          }
+        }
+      }
+    },
+    "The code contains this machine's addresses, ssh user and host key fingerprints, nothing secret. The phone keeps its private key; only its public key comes back, and it is added to ~/.ssh/authorized_keys on the chosen machines after you confirm. The phone needs a network path to the machines (same Wi-Fi, or Tailscale)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kod bu makinenin adreslerini, ssh kullanıcısını ve sunucu anahtarı parmak izlerini içerir; gizli bir şey yoktur. Telefon özel anahtarını kendinde tutar; yalnızca açık anahtarı geri gelir ve sen onaylayınca seçilen makinelerde ~/.ssh/authorized_keys dosyasına eklenir. Telefonun makinelere ağ üzerinden ulaşabilmesi gerekir (aynı Wi-Fi ya da Tailscale)."
+          }
+        }
+      }
+    },
+    "The focused pane is busy; the session opened in a new tab." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odaktaki bölme meşgul; oturum yeni bir sekmede açıldı."
+          }
+        }
+      }
+    },
+    "The focused pane is busy; the session opened in a split to the right." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odaktaki bölme meşgul; oturum sağda yeni bir bölmede açıldı."
+          }
+        }
+      }
+    },
+    "The key is damaged" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtar bozuk"
+          }
+        }
+      }
+    },
+    "The machine refused your ssh key. Add your public key to its ~/.ssh/authorized_keys (for example `ssh-copy-id %@` in Terminal), or set the key in “ssh options” (-i …)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makine ssh anahtarını reddetti. Açık anahtarını makinenin ~/.ssh/authorized_keys dosyasına ekle (örneğin Terminal'de `ssh-copy-id %@`) ya da anahtarı “ssh seçenekleri”nde belirt (-i …)."
+          }
+        }
+      }
+    },
+    "The machine's host key is unknown or has changed. Connect once in Terminal with `ssh %@` and check the fingerprint; Tinux never accepts host keys by itself." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makinenin sunucu anahtarı bilinmiyor ya da değişmiş. Terminal'de bir kez `ssh %@` ile bağlanıp parmak izini kontrol et; Tinux sunucu anahtarlarını asla kendiliğinden kabul etmez."
+          }
+        }
+      }
+    },
+    "The page process crashed; reloading" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfa süreci çöktü; yeniden yükleniyor"
+          }
+        }
+      }
+    },
+    "The pane isn't in this app; could not close it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölme bu uygulamada değil; kapatılamadı."
+          }
+        }
+      }
+    },
+    "The sidebar lists tmux sessions. Install tmux, for example with Homebrew:" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğu tmux oturumlarını listeler. tmux'u kur, örneğin Homebrew ile:"
+          }
+        }
+      }
+    },
+    "The terminal isn't ready" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminal hazır değil"
+          }
+        }
+      }
+    },
+    "The viewer did not run. Press a key to close." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüntüleyici çalışmadı. Kapatmak için bir tuşa bas."
+          }
+        }
+      }
+    },
+    "This Mac" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac"
+          }
+        }
+      }
+    },
+    "This key does not come from the pairing code shown in Settings right now. Only continue if you just sent it from your own phone." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu anahtar şu an Ayarlar'da gösterilen eşleştirme kodundan gelmiyor. Yalnızca az önce kendi telefonundan gönderdiysen devam et."
+          }
+        }
+      }
+    },
+    "This machine is a backup machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu makine bir yedek makinesi"
+          }
+        }
+      }
+    },
+    "This pane is on %@; it can only be brought forward there." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bölme %@ üzerinde; yalnızca orada öne getirilebilir."
+          }
+        }
+      }
+    },
+    "This pane is open in another app (e.g. Ghostty); it can't be brought forward from here." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bölme başka bir uygulamada açık (ör. Ghostty); buradan öne getirilemez."
+          }
+        }
+      }
+    },
+    "Tint its rows in the sidebar" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar çubuğundaki satırlarını renklendir"
+          }
+        }
+      }
+    },
+    "Tinux" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux"
+          }
+        }
+      }
+    },
+    "Tinux %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux %@"
+          }
+        }
+      }
+    },
+    "Tinux %@ is available" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux %@ çıktı"
+          }
+        }
+      }
+    },
+    "Tinux base: Ghostty %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux tabanı: Ghostty %@"
+          }
+        }
+      }
+    },
+    "Tinux does not update itself: download it from the release page." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux kendini güncellemez: sürüm sayfasından indir."
+          }
+        }
+      }
+    },
+    "Tinux is a fork of Ghostty. A new Ghostty release reaches you with a new Tinux release." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux bir Ghostty çatalıdır. Yeni bir Ghostty sürümü sana yeni bir Tinux sürümüyle ulaşır."
+          }
+        }
+      }
+    },
+    "Tinux is based on Ghostty %@; a new stable release is out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux, Ghostty %@ tabanlı; yeni bir kararlı sürüm çıktı"
+          }
+        }
+      }
+    },
+    "Tinux is up to date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux güncel"
+          }
+        }
+      }
+    },
+    "Tinux moves to a new Ghostty with its own releases." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinux, yeni Ghostty'ye kendi sürümleriyle geçer."
+          }
+        }
+      }
+    },
+    "Too large to send to %@; pasted the local path." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ makinesine göndermek için çok büyük; yerel yol yapıştırıldı."
+          }
+        }
+      }
+    },
+    "Too many keys were tried. Set the right key in “ssh options”: -i ~/.ssh/<key> -o IdentitiesOnly=yes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok fazla anahtar denendi. Doğru anahtarı “ssh seçenekleri”nde belirt: -i ~/.ssh/<anahtar> -o IdentitiesOnly=yes"
+          }
+        }
+      }
+    },
+    "Trackpad gesture" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzleme dörtgeni hareketi"
+          }
+        }
+      }
+    },
+    "Two fingers from the trackpad's left edge to the right open the sidebar; two fingers to the left close it. Opening edge: how close to the edge the leftmost finger must start. Swipe distance: travel needed to fully open." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzleme dörtgeninin sol kenarından sağa iki parmak kenar çubuğunu açar; sola iki parmak kapatır. Açılış kenarı: en soldaki parmağın kenara ne kadar yakın başlaması gerektiği. Kaydırma mesafesi: tamamen açmak için gereken yol."
+          }
+        }
+      }
+    },
+    "Type an address, or tell your agent:" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir adres yaz ya da ajanına söyle:"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellemeler"
+          }
+        }
+      }
+    },
+    "Uses non-interactive ssh (keys or an agent; no passwords). Nothing is installed on the machine unless you confirm it." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkileşimsiz ssh kullanır (anahtar ya da ajan; parola yok). Sen onaylamadıkça makineye hiçbir şey kurulmaz."
+          }
+        }
+      }
+    },
+    "Version %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürüm %@."
+          }
+        }
+      }
+    },
+    "Waiting for you" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seni bekliyor"
+          }
+        }
+      }
+    },
+    "Web Inspector" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web Denetçisi"
+          }
+        }
+      }
+    },
+    "When no Tinux window answers, `tinux browser` on this machine starts an invisible browser here (no window, no Dock icon) and stops it when idle. Agents on this machine can then use the synced sign-ins." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir Tinux penceresi yanıt vermediğinde, bu makinedeki `tinux browser` burada görünmez bir tarayıcı başlatır (pencere yok, Dock simgesi yok) ve boşta kalınca kapatır. Bu makinedeki ajanlar böylece eşitlenmiş girişleri kullanabilir."
+          }
+        }
+      }
+    },
+    "Windows attached to this session will be detached." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu oturuma bağlı pencereler ayrılacak."
+          }
+        }
+      }
+    },
+    "Working" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalışıyor"
+          }
+        }
+      }
+    },
+    "Writes SKILL.md for each agent tool found (an existing copy is replaced):\n%@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulunan her ajan aracı için SKILL.md yazılır (var olan kopyanın yerine geçer):\n%@"
+          }
+        }
+      }
+    },
+    "You have %@." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sende %@ var."
+          }
+        }
+      }
+    },
+    "You have %@. Tinux does not update itself: download the new version from its release page." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sende %@ var. Tinux kendini güncellemez: yeni sürümü sürüm sayfasından indir."
+          }
+        }
+      }
+    },
+    "Zoom In" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakınlaştır"
+          }
+        }
+      }
+    },
+    "Zoom Out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzaklaştır"
+          }
+        }
+      }
+    },
+    "[excluded from sync]" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[eşitleme dışı]"
+          }
+        }
+      }
+    },
+    "`tinux browser …` lets coding agents drive the browser panel. The skill teaches agents (Claude Code, Gemini CLI, Codex) to use it and to prefer it over other terminal browsers inside Tinux; agents without skills can read `tinux browser help`." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`tinux browser …` kodlama ajanlarının tarayıcı panelini sürmesini sağlar. Beceri ajanlara (Claude Code, Gemini CLI, Codex) bunu kullanmayı ve Tinux içindeyken öteki terminal tarayıcılarına tercih etmeyi öğretir; becerisi olmayan ajanlar `tinux browser help` okuyabilir."
+          }
+        }
+      }
+    },
+    "`tinux` command on the machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makinedeki `tinux` komutu"
+          }
+        }
+      }
+    },
+    "another copy at %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "başka bir kopya: %@"
+          }
+        }
+      }
+    },
+    "backup (headless) browser @ %@ · %lld tabs · sync: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yedek (başsız) tarayıcı @ %1$@ · %2$lld sekme · eşitleme: %3$@"
+          }
+        }
+      }
+    },
+    "backup browser @ %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yedek tarayıcı @ %@"
+          }
+        }
+      }
+    },
+    "bank.example" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "banka.example"
+          }
+        }
+      }
+    },
+    "brew install tmux" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "brew install tmux"
+          }
+        }
+      }
+    },
+    "browser is not visible (width 0)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tarayıcı görünür değil (genişlik 0)"
+          }
+        }
+      }
+    },
+    "can't open a new tab in this window (full-screen mode); make room with `tab close`" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu pencerede yeni sekme açılamıyor (tam ekran kipi); `tab close` ile yer aç"
+          }
+        }
+      }
+    },
+    "can't reach %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ makinesine ulaşılamıyor"
+          }
+        }
+      }
+    },
+    "closed (%d) %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kapandı (%1$d) %2$@"
+          }
+        }
+      }
+    },
+    "confirm (accepted): %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "confirm (kabul edildi): %@"
+          }
+        }
+      }
+    },
+    "connection closed (%d)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bağlantı kapandı (%d)"
+          }
+        }
+      }
+    },
+    "console cleared" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "konsol temizlendi"
+          }
+        }
+      }
+    },
+    "context %lld%%" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bağlam %%%lld"
+          }
+        }
+      }
+    },
+    "cookie sync off" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çerez eşitleme kapalı"
+          }
+        }
+      }
+    },
+    "cookie sync on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çerez eşitleme açık"
+          }
+        }
+      }
+    },
+    "cookie sync: off" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çerez eşitleme: kapalı"
+          }
+        }
+      }
+    },
+    "cookie sync: on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çerez eşitleme: açık"
+          }
+        }
+      }
+    },
+    "cookies (this side, %lld):" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çerezler (bu taraf, %lld):"
+          }
+        }
+      }
+    },
+    "could not connect to the backup browser: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yedek tarayıcıya bağlanılamadı: %@"
+          }
+        }
+      }
+    },
+    "could not encode PNG" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PNG üretilemedi"
+          }
+        }
+      }
+    },
+    "could not open" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "açılamadı"
+          }
+        }
+      }
+    },
+    "could not open a pipe" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "boru açılamadı"
+          }
+        }
+      }
+    },
+    "could not open the local end: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yerel uç açılamadı: %@"
+          }
+        }
+      }
+    },
+    "could not pack the files: " : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dosyalar paketlenemedi: "
+          }
+        }
+      }
+    },
+    "could not prepare the remote folder: " : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uzak klasör hazırlanamadı: "
+          }
+        }
+      }
+    },
+    "could not run on the page: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sayfada çalıştırılamadı: %@"
+          }
+        }
+      }
+    },
+    "could not start ssh" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh başlatılamadı"
+          }
+        }
+      }
+    },
+    "could not start ssh: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh başlatılamadı: %@"
+          }
+        }
+      }
+    },
+    "could not start the backup browser" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yedek tarayıcı başlatılamadı"
+          }
+        }
+      }
+    },
+    "could not take a screenshot: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ekran görüntüsü alınamadı: %@"
+          }
+        }
+      }
+    },
+    "different protocol, update it" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "farklı protokol, güncelle"
+          }
+        }
+      }
+    },
+    "done" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bitti"
+          }
+        }
+      }
+    },
+    "done (%@)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tamam (%@)"
+          }
+        }
+      }
+    },
+    "error log cleared" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hata kaydı temizlendi"
+          }
+        }
+      }
+    },
+    "error on the page" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sayfada hata"
+          }
+        }
+      }
+    },
+    "excluded from sync: " : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eşitleme dışı: "
+          }
+        }
+      }
+    },
+    "exit code %d" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çıkış kodu %d"
+          }
+        }
+      }
+    },
+    "failed to load: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yüklenemedi: %@"
+          }
+        }
+      }
+    },
+    "find action: click|dblclick|hover|focus|check|uncheck|fill|type|select|text" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "find eylemi: click|dblclick|hover|focus|check|uncheck|fill|type|select|text"
+          }
+        }
+      }
+    },
+    "find nth <n> <selector> [action]" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "find nth <n> <seçici> [eylem]"
+          }
+        }
+      }
+    },
+    "find role|text|label|placeholder|alt|title|testid|first|last <value> [action] [value]  ·  find nth <n> <selector> [action]" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "find role|text|label|placeholder|alt|title|testid|first|last <değer> [eylem] [değer]  ·  find nth <n> <seçici> [eylem]"
+          }
+        }
+      }
+    },
+    "get %@ <selector>" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "get %@ <seçici>"
+          }
+        }
+      }
+    },
+    "get title|url|text|html|value|attr|count|box|styles [selector]" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "get title|url|text|html|value|attr|count|box|styles [seçici]"
+          }
+        }
+      }
+    },
+    "headless" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "başsız"
+          }
+        }
+      }
+    },
+    "hidden" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gizli"
+          }
+        }
+      }
+    },
+    "idle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "boşta"
+          }
+        }
+      }
+    },
+    "installed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kurulu"
+          }
+        }
+      }
+    },
+    "installed for %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kurulu: %@"
+          }
+        }
+      }
+    },
+    "invalid address: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geçersiz adres: %@"
+          }
+        }
+      }
+    },
+    "invalid domain: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geçersiz alan adı: %@"
+          }
+        }
+      }
+    },
+    "invalid request" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geçersiz istek"
+          }
+        }
+      }
+    },
+    "is <visible|hidden|enabled|disabled|checked|editable> <selector>" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "is <visible|hidden|enabled|disabled|checked|editable> <seçici>"
+          }
+        }
+      }
+    },
+    "load state %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yükleme durumu %@"
+          }
+        }
+      }
+    },
+    "no %@ window" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ penceresi yok"
+          }
+        }
+      }
+    },
+    "no %@ window; could not open the browser" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ penceresi yok; tarayıcı açılamadı"
+          }
+        }
+      }
+    },
+    "no browser" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tarayıcı yok"
+          }
+        }
+      }
+    },
+    "no browser in this session's window; used %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu oturumun penceresinde tarayıcı yok; %@ kullanıldı"
+          }
+        }
+      }
+    },
+    "no browser open: first run `%@ browser open <url>`" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "açık tarayıcı yok: önce `%@ browser open <url>` çalıştır"
+          }
+        }
+      }
+    },
+    "no browser to close" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kapatılacak tarayıcı yok"
+          }
+        }
+      }
+    },
+    "no next page to go forward to" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ileri gidilecek sayfa yok"
+          }
+        }
+      }
+    },
+    "no open page in the backup browser: first run `%@ browser open <url>`" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yedek tarayıcıda açık sayfa yok: önce `%@ browser open <url>` çalıştır"
+          }
+        }
+      }
+    },
+    "no page" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sayfa yok"
+          }
+        }
+      }
+    },
+    "no previous page to go back to" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geri gidilecek sayfa yok"
+          }
+        }
+      }
+    },
+    "no such browser: %@ (existing: %@)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "böyle bir tarayıcı yok: %1$@ (var olanlar: %2$@)"
+          }
+        }
+      }
+    },
+    "no window connected (syncs when a Tinux window connects)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bağlı pencere yok (bir Tinux penceresi bağlanınca eşitlenir)"
+          }
+        }
+      }
+    },
+    "none" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yok"
+          }
+        }
+      }
+    },
+    "not checked" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "denetlenmedi"
+          }
+        }
+      }
+    },
+    "not checked (needs python3)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "denetlenmedi (python3 gerekir)"
+          }
+        }
+      }
+    },
+    "not installed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kurulu değil"
+          }
+        }
+      }
+    },
+    "not installed. Only needed if agents on that machine should use the browser." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kurulu değil. Yalnızca o makinedeki ajanlar tarayıcıyı kullanacaksa gerekir."
+          }
+        }
+      }
+    },
+    "not yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "henüz yok"
+          }
+        }
+      }
+    },
+    "now" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "şimdi"
+          }
+        }
+      }
+    },
+    "off" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kapalı"
+          }
+        }
+      }
+    },
+    "open: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "açık: %@"
+          }
+        }
+      }
+    },
+    "opened a new terminal tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yeni bir terminal sekmesi açıldı"
+          }
+        }
+      }
+    },
+    "origin %@ · your session is not visible in this window" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kaynak %@ · oturumun bu pencerede görünmüyor"
+          }
+        }
+      }
+    },
+    "origin %@ · your session is visible in this window" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kaynak %@ · oturumun bu pencerede görünüyor"
+          }
+        }
+      }
+    },
+    "page did not load within %lld s (still loading; wait for it with `wait --load load`)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sayfa %lld sn içinde yüklenmedi (yükleme sürüyor; `wait --load load` ile bekleyebilirsin)"
+          }
+        }
+      }
+    },
+    "phone" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "telefon"
+          }
+        }
+      }
+    },
+    "press <key> (Enter, Tab, Control+a …)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "press <tuş> (Enter, Tab, Control+a …)"
+          }
+        }
+      }
+    },
+    "prompt (default answer): %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "prompt (varsayılan yanıt): %@"
+          }
+        }
+      }
+    },
+    "python3 is missing. macOS: install the Command Line Tools (`xcode-select --install`). Linux: install python3." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "python3 yok. macOS: Komut Satırı Araçları'nı kur (`xcode-select --install`). Linux: python3 kur."
+          }
+        }
+      }
+    },
+    "python3 not found" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "python3 bulunamadı"
+          }
+        }
+      }
+    },
+    "reachable" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ulaşılabilir"
+          }
+        }
+      }
+    },
+    "running" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çalışıyor"
+          }
+        }
+      }
+    },
+    "scrolled: dx=%@ dy=%@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kaydırıldı: dx=%1$@ dy=%2$@"
+          }
+        }
+      }
+    },
+    "select <selector|@ref> <value…> [--by value|label]" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "select <seçici|@ref> <değer…> [--by value|label]"
+          }
+        }
+      }
+    },
+    "selector %@ (%@)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seçici %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "shell" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kabuk"
+          }
+        }
+      }
+    },
+    "shown" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "açık"
+          }
+        }
+      }
+    },
+    "skipped" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "atlandı"
+          }
+        }
+      }
+    },
+    "ssh -t {host} {cmd}" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh -t {host} {cmd}"
+          }
+        }
+      }
+    },
+    "ssh connection failed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh bağlantısı kurulamadı"
+          }
+        }
+      }
+    },
+    "ssh destinations" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh hedefleri"
+          }
+        }
+      }
+    },
+    "ssh login" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh girişi"
+          }
+        }
+      }
+    },
+    "ssh options" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ssh seçenekleri"
+          }
+        }
+      }
+    },
+    "studio" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "studio"
+          }
+        }
+      }
+    },
+    "studio.local, studio-tailnet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "studio.local, studio-tailnet"
+          }
+        }
+      }
+    },
+    "sync %@ <domain>" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sync %@ <alan adı>"
+          }
+        }
+      }
+    },
+    "sync status | exclude <domain> | include <domain> | off | on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sync status | exclude <alan adı> | include <alan adı> | off | on"
+          }
+        }
+      }
+    },
+    "synced" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eşitlendi"
+          }
+        }
+      }
+    },
+    "synced (%@)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eşitlendi (%@)"
+          }
+        }
+      }
+    },
+    "syncing" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eşitleniyor"
+          }
+        }
+      }
+    },
+    "text \"%@\"" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "metin \"%@\""
+          }
+        }
+      }
+    },
+    "the backup browser did not respond" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yedek tarayıcı yanıt vermedi"
+          }
+        }
+      }
+    },
+    "the calling session is not visible in %@; opened in the frontmost window" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çağıran oturum %@ içinde görünmüyor; öndeki pencerede açıldı"
+          }
+        }
+      }
+    },
+    "this %@ does not sync cookies (sync runs between a %@ window and the headless backup browser on the machine set in Settings → Browser)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu %1$@ çerez eşitlemiyor (eşitleme, bir %2$@ penceresiyle Ayarlar → Tarayıcı'da seçilen makinedeki başsız yedek tarayıcı arasında çalışır)"
+          }
+        }
+      }
+    },
+    "this side: %@ · last sync: %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu taraf: %1$@ · son eşitleme: %2$@"
+          }
+        }
+      }
+    },
+    "timed out" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zaman aşımı"
+          }
+        }
+      }
+    },
+    "timed out (%lld ms): %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zaman aşımı (%1$lld ms): %2$@"
+          }
+        }
+      }
+    },
+    "tmux is not installed" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tmux kurulu değil"
+          }
+        }
+      }
+    },
+    "tmux is not installed. Install it on the machine, e.g. `brew install tmux`." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tmux kurulu değil. Makineye kur, örneğin `brew install tmux`."
+          }
+        }
+      }
+    },
+    "tmux is not installed. Install it on the machine, e.g. `sudo apt install tmux`." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tmux kurulu değil. Makineye kur, örneğin `sudo apt install tmux`."
+          }
+        }
+      }
+    },
+    "unexpected response from the page" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sayfadan beklenmeyen yanıt"
+          }
+        }
+      }
+    },
+    "unknown" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bilinmiyor"
+          }
+        }
+      }
+    },
+    "unknown command: %@ (`%@ browser help`)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bilinmeyen komut: %1$@ (`%2$@ browser help`)"
+          }
+        }
+      }
+    },
+    "unknown command: esitle" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bilinmeyen komut: esitle"
+          }
+        }
+      }
+    },
+    "up to date" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "güncel"
+          }
+        }
+      }
+    },
+    "url %@ (now %@)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "url %1$@ (şu an %2$@)"
+          }
+        }
+      }
+    },
+    "using %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kullanılan: %@"
+          }
+        }
+      }
+    },
+    "wait <ms> | <selector> [--state visible|hidden|attached|detached] | --text <t> | --url <pattern> | --load-state load|domcontentloaded|networkidle | --fn <js>  [--timeout-ms N]" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wait <ms> | <seçici> [--state visible|hidden|attached|detached] | --text <t> | --url <desen> | --load-state load|domcontentloaded|networkidle | --fn <js>  [--timeout-ms N]"
+          }
+        }
+      }
+    },
+    "waited %lld ms" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ms beklendi"
+          }
+        }
+      }
+    },
+    "waiting for you" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seni bekliyor"
+          }
+        }
+      }
+    },
+    "window" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pencere"
+          }
+        }
+      }
+    },
+    "window %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pencere %lld"
+          }
+        }
+      }
+    },
+    "working" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çalışıyor"
+          }
+        }
+      }
+    },
+    "~" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~"
+          }
+        }
+      }
+    },
+    "~/.local/bin/%@ on %@. Make sure ~/.local/bin is on PATH there." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ üzerinde ~/.local/bin/%1$@. ~/.local/bin'in oradaki PATH'te olduğundan emin ol."
+          }
+        }
+      }
+    },
+    "…or paste the phone's key (ssh-ed25519 …)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "…ya da telefonun anahtarını yapıştır (ssh-ed25519 …)"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

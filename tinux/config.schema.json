@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tinux config",
+  "description": "Tinux settings file: $TINUX_CONFIG_DIR/config.json, else $XDG_CONFIG_HOME/tinux/config.json, else ~/.config/tinux/config.json. Reference: tinux/docs/config.md. The Settings window rewrites this file and does not preserve unknown keys.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "default": 1,
+      "description": "File format version."
+    },
+    "thisMac": {
+      "type": "object",
+      "description": "How this Mac appears in the sidebar.",
+      "properties": {
+        "id": { "type": "string", "description": "Stable id. Default: name, else the computer's short host name." },
+        "name": { "type": "string", "description": "Display name. Default: id, else the short host name." },
+        "color": { "$ref": "#/$defs/color", "description": "Machine colour. Default: derived from the id." },
+        "icon": { "type": "string", "default": "laptopcomputer", "description": "SF Symbol name." },
+        "rowTint": { "$ref": "#/$defs/color", "description": "Background tint for this Mac's session rows. Default: none." },
+        "newSessionDir": { "type": "string", "description": "Folder where new tmux sessions start. Default: home." },
+        "order": { "type": "integer", "default": 0, "description": "Sort position (lower first)." }
+      }
+    },
+    "machines": {
+      "type": "array",
+      "default": [],
+      "description": "Remote machines whose tmux sessions are listed.",
+      "items": { "$ref": "#/$defs/machine" }
+    },
+    "browser": {
+      "type": "object",
+      "description": "Headless backup browser and cookie sync. The sync on/off switch and the exclusion list are not here: both sync ends negotiate them (tinux browser sync …).",
+      "properties": {
+        "syncWith": { "type": "string", "description": "Machine id running the headless backup browser; this Mac's panel syncs cookies with it over ssh. Default: none (no sync)." },
+        "backup": { "type": "boolean", "default": false, "description": "This machine is a backup machine: tinux browser starts the headless backup here when no Tinux window answers." },
+        "remoteApp": { "type": "string", "description": "Path of Tinux.app on the syncWith machine. Default: /Applications/Tinux.app, then ~/Applications/Tinux.app." },
+        "backupIdleMinutes": { "type": "number", "exclusiveMinimum": 0, "default": 30, "description": "The headless backup quits after this many idle minutes." }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "description": "Sidebar colours and the trackpad gesture.",
+      "properties": {
+        "sidebar": { "$ref": "#/$defs/color", "default": "#080B21", "description": "Sidebar background." },
+        "selection": { "$ref": "#/$defs/color", "default": "#273D4C", "description": "Selected row." },
+        "waiting": { "$ref": "#/$defs/color", "default": "#E8A04A", "description": "\"Waiting for you\" state." },
+        "busy": { "$ref": "#/$defs/color", "default": "#67B5ED", "description": "\"Working\" state." },
+        "gesture": {
+          "type": "object",
+          "description": "Trackpad gesture thresholds (fractions of the trackpad width unless noted).",
+          "properties": {
+            "edge": { "type": "number", "default": 0.08, "description": "Opening: the leftmost finger must start left of this." },
+            "closeEdge": { "type": "number", "default": 1.0, "description": "Closing: fingers must start left of this (1.0 = anywhere)." },
+            "decision": { "type": "number", "default": 0.015, "description": "Travel before deciding horizontal vs. vertical." },
+            "horizontality": { "type": "number", "default": 1.1, "description": "Horizontal travel must be at least this multiple of vertical travel." },
+            "fullTravel": { "type": "number", "default": 0.2, "description": "Horizontal travel that opens the sidebar fully." },
+            "fling": { "type": "number", "default": 0.9, "description": "Release speed (widths per second) above which the flick direction wins." }
+          }
+        }
+      }
+    },
+    "updates": {
+      "type": "object",
+      "description": "Release notices (notify only; nothing is downloaded).",
+      "properties": {
+        "tinux": { "type": "boolean", "default": true, "description": "Check GitHub Releases for a new Tinux version." },
+        "ghostty": { "type": "boolean", "default": true, "description": "Check Ghostty's stable feed for a new upstream version." }
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#?[0-9A-Fa-f]{6}$",
+      "description": "#RRGGBB"
+    },
+    "machine": {
+      "type": "object",
+      "description": "A remote machine reached with ssh.",
+      "properties": {
+        "id": { "type": "string", "description": "Stable id (remembered state, socket names, browser.syncWith, pairing). Default: name." },
+        "name": { "type": "string", "description": "Display name. Default: id, else the first ssh entry." },
+        "ssh": {
+          "description": "ssh destinations tried in order (alias from ~/.ssh/config, user@host, host, IP). With several, the first that answers is used; the last is the fallback.",
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        },
+        "sshOptions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Extra ssh arguments, e.g. [\"-i\", \"~/.ssh/id_ed25519\"]. A leading ~/ is expanded."
+        },
+        "connectCommand": { "type": "string", "description": "Local command used instead of `ssh -t` for interactive panes; {host} = destination, {cmd} = remote command." },
+        "color": { "$ref": "#/$defs/color", "description": "Machine colour. Default: derived from the id." },
+        "icon": { "type": "string", "default": "desktopcomputer", "description": "SF Symbol name." },
+        "rowTint": { "$ref": "#/$defs/color", "description": "Background tint for this machine's session rows. Default: none." },
+        "newSessionDir": { "type": "string", "description": "Folder where new tmux sessions start on that machine. Default: home." },
+        "browserBridge": { "type": "boolean", "default": false, "description": "Let agents on that machine drive this Mac's browser panel through an ssh reverse Unix socket." },
+        "order": { "type": "integer", "description": "Sort position (lower first). Default: 1, 2, … in file order." },
+        "enabled": { "type": "boolean", "default": true, "description": "false hides the machine without deleting it." }
+      }
+    }
+  }
+}

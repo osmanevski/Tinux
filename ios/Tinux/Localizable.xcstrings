@@ -1,0 +1,2057 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ doesn't know this phone yet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bu telefonu henüz tanımıyor"
+          }
+        }
+      }
+    },
+    "%@ has no addresses.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ için adres yok."
+          }
+        }
+      }
+    },
+    "%@ not found on the tailnet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tailnet'te bulunamadı"
+          }
+        }
+      }
+    },
+    "%@ · last list %@ ago": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · last list %2$@ ago"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · son liste %2$@ önce"
+          }
+        }
+      }
+    },
+    "%@: opening a new session…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: yeni oturum açılıyor…"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld image(s)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld görsel"
+          }
+        }
+      }
+    },
+    "%lld sessions waiting for you": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld session waiting for you"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sessions waiting for you"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld oturum seni bekliyor"
+          }
+        }
+      }
+    },
+    "%lld sub-agents running": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sub-agent running"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sub-agents running"
+                }
+              }
+            }
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld alt ajan çalışıyor"
+          }
+        }
+      }
+    },
+    "%lldd": {
+      "comment": "days, short",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldg"
+          }
+        }
+      }
+    },
+    "%lldh": {
+      "comment": "hours, short",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldsa"
+          }
+        }
+      }
+    },
+    "%lldm": {
+      "comment": "minutes, short",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%llddk"
+          }
+        }
+      }
+    },
+    "%llds": {
+      "comment": "seconds, short",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldsn"
+          }
+        }
+      }
+    },
+    "1": {
+      "shouldTranslate": false
+    },
+    "2": {
+      "shouldTranslate": false
+    },
+    "3": {
+      "shouldTranslate": false
+    },
+    "Add": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekle"
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eklendi"
+          }
+        }
+      }
+    },
+    "Added before QR pairing. Pair it again from your Mac to check the host key with a QR code.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR eşleştirmesinden önce eklendi. Sunucu anahtarının QR ile denetlenmesi için Mac'inden yeniden eşleştir."
+          }
+        }
+      }
+    },
+    "Addresses": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresler"
+          }
+        }
+      }
+    },
+    "Already paired with a different host key. Remove it in Settings, then scan again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir sunucu anahtarıyla zaten eşli. Ayarlar'dan kaldır, sonra yeniden tara."
+          }
+        }
+      }
+    },
+    "Attaches to the session": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturuma bağlanır"
+          }
+        }
+      }
+    },
+    "Auth key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auth key"
+          }
+        }
+      }
+    },
+    "Back tab": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri sekme"
+          }
+        }
+      }
+    },
+    "Back to list": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listeye dön"
+          }
+        }
+      }
+    },
+    "Built-in node": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama içi düğüm"
+          }
+        }
+      }
+    },
+    "Built-in tailnet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulama içi tailnet"
+          }
+        }
+      }
+    },
+    "Camera scanning isn't available here. Use the Camera app, or paste the pairing link.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada kamerayla tarama yok. Kamera uygulamasını kullan ya da eşleştirme bağlantısını yapıştır."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
+          }
+        }
+      }
+    },
+    "Clear log": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlüğü temizle"
+          }
+        }
+      }
+    },
+    "Close settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarları kapat"
+          }
+        }
+      }
+    },
+    "Collapse": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daralt"
+          }
+        }
+      }
+    },
+    "Colour": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renk"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlan"
+          }
+        }
+      }
+    },
+    "Connected": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlandı"
+          }
+        }
+      }
+    },
+    "Connected · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlı · %@"
+          }
+        }
+      }
+    },
+    "Connecting…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlanılıyor…"
+          }
+        }
+      }
+    },
+    "Connection closed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı kapandı"
+          }
+        }
+      }
+    },
+    "Connection ended (exit %lld). The session may have closed.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı bitti (çıkış %lld). Oturum kapanmış olabilir."
+          }
+        }
+      }
+    },
+    "Control": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrol"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyalandı"
+          }
+        }
+      }
+    },
+    "Copy command": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komutu kopyala"
+          }
+        }
+      }
+    },
+    "Copy key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarı kopyala"
+          }
+        }
+      }
+    },
+    "Could not connect: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlanamadı: %@"
+          }
+        }
+      }
+    },
+    "Could not open a channel": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal açılamadı"
+          }
+        }
+      }
+    },
+    "Could not open a new session: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni oturum açılamadı: %@"
+          }
+        }
+      }
+    },
+    "Could not prepare the command": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komut hazırlanamadı"
+          }
+        }
+      }
+    },
+    "Could not reach %@ — %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Could not reach %1$@ — %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ makinesine ulaşılamadı — %2$@"
+          }
+        }
+      }
+    },
+    "Could not read the image": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görsel okunamadı"
+          }
+        }
+      }
+    },
+    "Could not send: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderilemedi: %@"
+          }
+        }
+      }
+    },
+    "Could not write the session helper: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum yardımcısı yazılamadı: %@"
+          }
+        }
+      }
+    },
+    "Demo mode: no network.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanıtım kipi: ağ yok."
+          }
+        }
+      }
+    },
+    "Diagnostics": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanı"
+          }
+        }
+      }
+    },
+    "Don't connect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlanma"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitti"
+          }
+        }
+      }
+    },
+    "Down": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aşağı"
+          }
+        }
+      }
+    },
+    "Enter": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter"
+          }
+        }
+      }
+    },
+    "Escape": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escape"
+          }
+        }
+      }
+    },
+    "Expand": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genişlet"
+          }
+        }
+      }
+    },
+    "Fingerprint": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parmak izi"
+          }
+        }
+      }
+    },
+    "First connection: %@ identified itself with this key. Confirm only if it matches the machine's fingerprint (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). Pairing with a QR code checks this for you.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk bağlantı: %@ kendini bu anahtarla tanıttı. Yalnız makinenin parmak iziyle aynıysa onayla (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub). QR ile eşleştirme bunu senin yerine denetler."
+          }
+        }
+      }
+    },
+    "Font size: %.1f pt": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazı boyu: %.1f pt"
+          }
+        }
+      }
+    },
+    "Forget pinned key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabitlenmiş anahtarı unut"
+          }
+        }
+      }
+    },
+    "From %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderen: %@"
+          }
+        }
+      }
+    },
+    "Get a browser sign-in link": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcıyla giriş bağlantısı al"
+          }
+        }
+      }
+    },
+    "Hide keyboard": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klavyeyi kapat"
+          }
+        }
+      }
+    },
+    "Hide quick keys": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı tuşları gizle"
+          }
+        }
+      }
+    },
+    "Hide sub-agents": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt ajanları gizle"
+          }
+        }
+      }
+    },
+    "Host key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu anahtarı"
+          }
+        }
+      }
+    },
+    "Host key not confirmed; not connected.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu anahtarı onaylanmadı; bağlanılmadı."
+          }
+        }
+      }
+    },
+    "Idle": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boşta"
+          }
+        }
+      }
+    },
+    "Join with key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarla katıl"
+          }
+        }
+      }
+    },
+    "Joined · connected · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katıldı · bağlı · %@"
+          }
+        }
+      }
+    },
+    "Joined · connects when needed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katıldı · gerekince bağlanır"
+          }
+        }
+      }
+    },
+    "Key offered": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunulan anahtar"
+          }
+        }
+      }
+    },
+    "Keychain error (%lld)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtar Zinciri hatası (%lld)"
+          }
+        }
+      }
+    },
+    "Last connection: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son bağlantı: %@"
+          }
+        }
+      }
+    },
+    "Leave the tailnet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailnet'ten çık"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol"
+          }
+        }
+      }
+    },
+    "Loading earlier messages…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki mesajlar yükleniyor…"
+          }
+        }
+      }
+    },
+    "Loading…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yükleniyor…"
+          }
+        }
+      }
+    },
+    "Machines": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makineler"
+          }
+        }
+      }
+    },
+    "Message": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesaj"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad"
+          }
+        }
+      }
+    },
+    "New messages": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni mesajlar"
+          }
+        }
+      }
+    },
+    "New session": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni oturum"
+          }
+        }
+      }
+    },
+    "New session on": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni oturum:"
+          }
+        }
+      }
+    },
+    "New session on %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ üzerinde yeni oturum"
+          }
+        }
+      }
+    },
+    "New session · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni oturum · %@"
+          }
+        }
+      }
+    },
+    "No messages yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz mesaj yok."
+          }
+        }
+      }
+    },
+    "No open sessions": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık oturum yok"
+          }
+        }
+      }
+    },
+    "Node name": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğüm adı"
+          }
+        }
+      }
+    },
+    "Not joined": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılmadı"
+          }
+        }
+      }
+    },
+    "Not joined · sign-in needed once": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katılmadı · bir kez giriş gerekiyor"
+          }
+        }
+      }
+    },
+    "Now send this phone's key to your Mac. Check that the Mac shows the same fingerprint, then confirm it there.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi bu telefonun anahtarını Mac'ine gönder. Mac'in aynı parmak izini gösterdiğine bak, sonra orada onayla."
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapalı"
+          }
+        }
+      }
+    },
+    "On your Mac: Tinux → Settings → Phones → Pair a phone. Scan the code it shows with this phone's camera, or scan it here.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'inde: Tinux → Ayarlar → Telefonlar → Telefon eşleştir. Gösterdiği kodu bu telefonun kamerasıyla ya da buradan tara."
+          }
+        }
+      }
+    },
+    "On your Mac: Tinux → Settings → Phones → Pair a phone. Scanning a machine again updates its addresses.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'inde: Tinux → Ayarlar → Telefonlar → Telefon eşleştir. Bir makineyi yeniden taramak adreslerini günceller."
+          }
+        }
+      }
+    },
+    "On your Mac: Tinux → Settings → Phones → Pair a phone. Then scan the code with this phone.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'inde: Tinux → Ayarlar → Telefonlar → Telefon eşleştir. Sonra kodu bu telefonla tara."
+          }
+        }
+      }
+    },
+    "Only opens on the Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız Mac'te açılır"
+          }
+        }
+      }
+    },
+    "Only these host keys are accepted. If the machine was reinstalled, remove it and pair again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız bu sunucu anahtarları kabul edilir. Makine yeniden kurulduysa kaldır ve yeniden eşleştir."
+          }
+        }
+      }
+    },
+    "Open in a window": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir pencerede açık"
+          }
+        }
+      }
+    },
+    "Optional. With this switch Tinux joins your tailnet as its own node; no VPN is used. If the Tailscale app is on, that path is tried at the same time and whichever connects first wins. Join once: the key is deleted after joining, the identity stays on this device.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğe bağlı. Bu anahtarla Tinux tailnet'e kendi düğümüyle katılır; VPN kullanmaz. Telefonda Tailscale uygulaması açıksa o yol da aynı anda denenir, hangisi önce bağlanırsa. Bir kez katılmak yeter: anahtar katılınca silinir, kimlik bu cihazda kalır."
+          }
+        }
+      }
+    },
+    "Or paste the pairing link": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya da eşleştirme bağlantısını yapıştır"
+          }
+        }
+      }
+    },
+    "Pair": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleştir"
+          }
+        }
+      }
+    },
+    "Pair a machine": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makine eşleştir"
+          }
+        }
+      }
+    },
+    "Pair with your Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'inle eşleştir"
+          }
+        }
+      }
+    },
+    "Pairing link": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleştirme bağlantısı"
+          }
+        }
+      }
+    },
+    "Paste": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapıştır"
+          }
+        }
+      }
+    },
+    "Pinned": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sabitlenen"
+          }
+        }
+      }
+    },
+    "Port": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Port"
+          }
+        }
+      }
+    },
+    "Quick keys": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hızlı tuşlar"
+          }
+        }
+      }
+    },
+    "Reconnect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden bağlan"
+          }
+        }
+      }
+    },
+    "Reconnecting · %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden bağlanılıyor · %@"
+          }
+        }
+      }
+    },
+    "Reconnecting…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden bağlanılıyor…"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaldır"
+          }
+        }
+      }
+    },
+    "Remove %@?": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kaldırılsın mı?"
+          }
+        }
+      }
+    },
+    "Remove machine": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makineyi kaldır"
+          }
+        }
+      }
+    },
+    "Removes it from this phone only. To revoke this phone's access, remove the phone on the Mac (Settings → Phones).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız bu telefondan kaldırır. Telefonun erişimini kaldırmak için telefonu Mac'te sil (Ayarlar → Telefonlar)."
+          }
+        }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden dene"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağ"
+          }
+        }
+      }
+    },
+    "Scan": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tara"
+          }
+        }
+      }
+    },
+    "Scan QR code": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR kodu tara"
+          }
+        }
+      }
+    },
+    "Scan another code": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başka bir kod tara"
+          }
+        }
+      }
+    },
+    "Scroll to bottom": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En alta in"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönder"
+          }
+        }
+      }
+    },
+    "Send a photo or screenshot": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf ya da ekran görüntüsü gönder"
+          }
+        }
+      }
+    },
+    "Send key to Mac": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarı Mac'e gönder"
+          }
+        }
+      }
+    },
+    "Send this phone's key to your Mac and confirm it there. Or run this command on %@:": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonun anahtarını Mac'ine gönder ve orada onayla. Ya da %@ üzerinde şu komutu çalıştır:"
+          }
+        }
+      }
+    },
+    "Sending to %@…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ makinesine gönderiliyor…"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlar"
+          }
+        }
+      }
+    },
+    "Share log": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlüğü paylaş"
+          }
+        }
+      }
+    },
+    "Show sub-agents": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt ajanları göster"
+          }
+        }
+      }
+    },
+    "Sign in to Tailscale in the browser": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcıda Tailscale'e gir"
+          }
+        }
+      }
+    },
+    "Sign-in needed once": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kez giriş gerekiyor"
+          }
+        }
+      }
+    },
+    "Slash": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bölü"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durum"
+          }
+        }
+      }
+    },
+    "Sub-agent transcript not found.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt ajan transkripti bulunamadı."
+          }
+        }
+      }
+    },
+    "Switch to reading view": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuma görünümüne geç"
+          }
+        }
+      }
+    },
+    "Switch to terminal": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminale geç"
+          }
+        }
+      }
+    },
+    "Tab": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sekme"
+          }
+        }
+      }
+    },
+    "Tailnet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailnet"
+          }
+        }
+      }
+    },
+    "Tap to type": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazmak için dokun"
+          }
+        }
+      }
+    },
+    "Terminal": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal"
+          }
+        }
+      }
+    },
+    "The Mac hasn't accepted this phone's key yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac bu telefonun anahtarını henüz kabul etmedi."
+          }
+        }
+      }
+    },
+    "The connection dropped during the ssh handshake: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı ssh el sıkışması sırasında koptu: %@"
+          }
+        }
+      }
+    },
+    "The fingerprint of the key this phone signs with when it connects. It should match the phone's line in tinux phone list on the machine. The log is a per-path timeline of connection attempts; it contains no keys or command output.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonun bağlanırken imzaladığı anahtarın parmak izi. Makinedeki tinux phone list'te telefonun satırıyla aynı olmalı. Günlük, bağlantı denemelerinin yol başına zaman çizelgesidir; anahtar ya da komut çıktısı içermez."
+          }
+        }
+      }
+    },
+    "The machine did not accept this phone's key (%@). Send the key to your Mac to finish pairing.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makine bu telefonun anahtarını kabul etmedi (%@). Eşleştirmeyi bitirmek için anahtarı Mac'ine gönder."
+          }
+        }
+      }
+    },
+    "The machine does not allow key login over ssh.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makine ssh'de anahtarla girişe izin vermiyor."
+          }
+        }
+      }
+    },
+    "The machine's host key does not match the pairing; not connected. If the machine was reinstalled, remove it in Settings and pair again.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makinenin sunucu anahtarı eşleştirmeyle uyuşmuyor; bağlanılmadı. Makine yeniden kurulduysa Ayarlar'dan kaldır ve yeniden eşleştir."
+          }
+        }
+      }
+    },
+    "The machine's host key has not been confirmed yet.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makinenin sunucu anahtarı henüz onaylanmadı."
+          }
+        }
+      }
+    },
+    "The pairing link is damaged or incomplete.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşleştirme bağlantısı bozuk ya da eksik."
+          }
+        }
+      }
+    },
+    "The private key stays in this device's Keychain (this device only; not in backups or iCloud). The name is shown on your Mac.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özel anahtar bu cihazın Anahtar Zinciri'nde kalır (yalnız bu cihaz; yedeğe ya da iCloud'a gitmez). Ad Mac'inde görünür."
+          }
+        }
+      }
+    },
+    "The session has closed.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum kapandı."
+          }
+        }
+      }
+    },
+    "This build does not include the built-in tailnet. Tailscale addresses still work when the Tailscale app is on.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu derlemede uygulama içi tailnet yok. Tailscale uygulaması açıkken Tailscale adresleri yine çalışır."
+          }
+        }
+      }
+    },
+    "This device has no ssh key: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazın ssh anahtarı yok: %@"
+          }
+        }
+      }
+    },
+    "This image format can't be sent": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görsel biçimi gönderilemiyor"
+          }
+        }
+      }
+    },
+    "This is a Ghostty pane (not tmux); it only opens on %@'s screen.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir Ghostty bölmesi (tmux değil); yalnız %@ ekranında açılır."
+          }
+        }
+      }
+    },
+    "This is not a Tinux pairing link (tinux://pair?d=…).": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir Tinux eşleştirme bağlantısı değil (tinux://pair?d=…)."
+          }
+        }
+      }
+    },
+    "This machine was removed.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu makine kaldırıldı."
+          }
+        }
+      }
+    },
+    "This pairing link uses version %lld; update Tinux on this phone.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu eşleştirme bağlantısı %lld sürümünü kullanıyor; bu telefondaki Tinux'u güncelle."
+          }
+        }
+      }
+    },
+    "This phone": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefon"
+          }
+        }
+      }
+    },
+    "This phone's key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonun anahtarı"
+          }
+        }
+      }
+    },
+    "Timed out": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaman aşımı"
+          }
+        }
+      }
+    },
+    "Tinux": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinux"
+          }
+        }
+      }
+    },
+    "Trust and connect": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güven ve bağlan"
+          }
+        }
+      }
+    },
+    "Up": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yukarı"
+          }
+        }
+      }
+    },
+    "Updated": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güncellendi"
+          }
+        }
+      }
+    },
+    "Upload failed: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüklenemedi: %@"
+          }
+        }
+      }
+    },
+    "User": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanıcı"
+          }
+        }
+      }
+    },
+    "Waiting for you": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seni bekliyor"
+          }
+        }
+      }
+    },
+    "Watch the sub-agent, read-only": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt ajanı salt-okunur izle"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışıyor"
+          }
+        }
+      }
+    },
+    "You left the session.": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturumdan ayrıldın."
+          }
+        }
+      }
+    },
+    "built-in tailnet is off": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uygulama içi tailnet kapalı"
+          }
+        }
+      }
+    },
+    "connected": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlı"
+          }
+        }
+      }
+    },
+    "connecting…": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlanılıyor…"
+          }
+        }
+      }
+    },
+    "connection refused (is sshd / Remote Login on?)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlantı reddedildi (sshd / Uzaktan Giriş açık mı?)"
+          }
+        }
+      }
+    },
+    "context %lld percent": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlam yüzde %lld"
+          }
+        }
+      }
+    },
+    "context compacted": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlam özetlendi"
+          }
+        }
+      }
+    },
+    "doesn't know this phone's key": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bu telefonun anahtarını tanımıyor"
+          }
+        }
+      }
+    },
+    "done": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bitti"
+          }
+        }
+      }
+    },
+    "exit %lld": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "çıkış %lld"
+          }
+        }
+      }
+    },
+    "idle": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "boşta"
+          }
+        }
+      }
+    },
+    "local network": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yerel ağ"
+          }
+        }
+      }
+    },
+    "not signed in to the tailnet yet (Settings → Tailnet)": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tailnet'e henüz katılınmadı (Ayarlar → Tailnet)"
+          }
+        }
+      }
+    },
+    "now": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "şimdi"
+          }
+        }
+      }
+    },
+    "read-only": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salt-okunur"
+          }
+        }
+      }
+    },
+    "running": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "çalışıyor"
+          }
+        }
+      }
+    },
+    "shell": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kabuk"
+          }
+        }
+      }
+    },
+    "sub-agent": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alt ajan"
+          }
+        }
+      }
+    },
+    "tailnet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tailnet"
+          }
+        }
+      }
+    },
+    "tailnet closed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tailnet kapandı"
+          }
+        }
+      }
+    },
+    "tailnet timed out": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tailnet zaman aşımı"
+          }
+        }
+      }
+    },
+    "tailnet · built-in": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tailnet · uygulama içi"
+          }
+        }
+      }
+    },
+    "tailnet: %@": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tailnet: %@"
+          }
+        }
+      }
+    },
+    "the connection was closed": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bağlantı kapandı"
+          }
+        }
+      }
+    },
+    "this build has no built-in tailnet": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bu derlemede uygulama içi tailnet yok"
+          }
+        }
+      }
+    },
+    "timed out": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zaman aşımı"
+          }
+        }
+      }
+    },
+    "unreachable": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ulaşılamadı"
+          }
+        }
+      }
+    },
+    "waiting for you": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seni bekliyor"
+          }
+        }
+      }
+    },
+    "working": {
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "çalışıyor"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

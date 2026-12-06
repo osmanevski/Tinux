@@ -2,6 +2,10 @@ import AppKit
 import Cocoa
 import GhosttyKit
 
+// Tinux: `--tinux-yedek` (başsız yedek tarayıcı) ve `--tinux-esitle` (çerez eşitleme aktarıcısı)
+// kipleri burada çalışır ve çıkar; Ghostty hiç başlatılmaz. Bkz. Features/Tinux/Tarayici/TarayiciBassiz.swift.
+TarayiciBassiz.belkiCalistir()
+
 // Initialize Ghostty global state. We do this once right away because the
 // CLI APIs require it and it lets us ensure it is done immediately for the
 // rest of the app.

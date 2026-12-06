@@ -1,0 +1,13 @@
+# İsteğe bağlı: uygulama içi tailnet. project.yml bunu yalnız TINUX_TAILSCALE=1 ile katar
+# (tools/proje-tailscale.sh). TINUX_KOK: üretilen projeden ios/'a göreli önek, sonda "/" ile
+# (projeyi ios/ içinde üretirken boş, build.noindex/tailscale'de "../../"); çerçeve yolu ve
+# Info.plist/entitlements ayarları projeye göre çözülür.
+targets:
+  Tinux:
+    settings:
+      base:
+        TINUX_KOK: ${TINUX_KOK}
+    dependencies:
+      - framework: ${TINUX_KOK}Vendor/TailscaleKit.xcframework
+        embed: true
+        codeSign: true

@@ -32,3 +32,10 @@ glad.zip
 vgcore.*
 
 /sprite_face_test*
+ios/Vendor/
+ios/build.noindex/
+ios/build/
+
+# Tinux: local signing identity
+tinux/yerel.env
+tinux/dist/

@@ -4,7 +4,9 @@ import SwiftUI
 /// Use this container to achieve a glass effect at the window level.
 /// Modifying `NSThemeFrame` can sometimes be unpredictable.
 class TerminalViewContainer: NSView {
-    private let terminalView: NSView
+    // Tinux: kenar çubuğu terminal görünümünün soluna kurulur (Features/Tinux/TinuxKenar.swift).
+    let terminalView: NSView
+    var tinux: TinuxKenarDenetleyici?
 
     /// Background color applied with glass effect
     private(set) var glassEffectView: NSView?
@@ -65,6 +67,8 @@ class TerminalViewContainer: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        tinuxPencereyeGirdi() // Tinux
+        tinuxTarayiciPencereyeGirdi() // Tinux tarayıcı (Features/Tinux/Tarayici)
         updateGlassEffectIfNeeded()
         updateGlassEffectTopInsetIfNeeded()
     }

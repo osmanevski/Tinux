@@ -1,0 +1,89 @@
+# Tinux iOS — `xcodegen generate` ile Tinux.xcodeproj üretilir (üretilen proje de depoda; TailscaleKit'siz).
+#
+# Kişisel değerler (paket kimliği, takım) burada değil: Tinux.xcconfig varsayılanları verir
+# (app.tinux.ios, takım yok: simülatör için yeter), git dışı yerel.xcconfig (örnek: yerel.xcconfig.example)
+# bunları ezer.
+#
+# Uygulama içi tailnet (isteğe bağlı): TailscaleKit.xcframework git dışı (ios/Vendor, tools/tailscalekit-yap.sh).
+# Onunla derlemek için projeyi ayrı bir yere üret: tools/proje-tailscale.sh
+# (TINUX_TAILSCALE=1 xcodegen generate --project build.noindex/tailscale). Depodaki proje çerçevesiz derlenir.
+name: Tinux
+include:
+  - path: tailscale.yml
+    enable: ${TINUX_TAILSCALE}
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+packages:
+  SwiftTerm:
+    url: https://github.com/migueldeicaza/SwiftTerm
+    exactVersion: 1.99.5
+  swift-nio-ssh:
+    url: https://github.com/apple/swift-nio-ssh
+    from: 0.12.0
+  swift-nio:
+    url: https://github.com/apple/swift-nio
+    from: 2.80.0
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+targets:
+  Tinux:
+    type: application
+    platform: iOS
+    configFiles:
+      Debug: Tinux.xcconfig
+      Release: Tinux.xcconfig
+    scheme:
+      testTargets: [TinuxTests]
+    sources:
+      - path: Tinux
+        # INFOPLIST_FILE değişkenli olduğu için xcodegen bunları kendisi ayıramıyor.
+        excludes: ["Info.plist", "Tinux.entitlements"]
+      # Mac uygulamasıyla aynı oturum yardımcısı ve alt ajan izleyici.
+      - path: ../tinux/oturum
+        buildPhase: resources
+      - path: ../tinux/ajan.py
+        buildPhase: resources
+      - path: ../tinux/okuma.py
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_NAME: Tinux
+        # TINUX_KOK: Tinux.xcconfig'te boş; ayrı yerde üretilen tailnet'li projede ios/'a göreli önek.
+        INFOPLIST_FILE: $(TINUX_KOK)Tinux/Info.plist
+        CODE_SIGN_ENTITLEMENTS: $(TINUX_KOK)Tinux/Tinux.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: NO
+        # Yalnız elle imzalı arşivde dolu (tools/testflight/testflight.sh TINUX_PROFIL=<uuid> verir);
+        # komut satırında PROVISIONING_PROFILE_SPECIFIER verilseydi paket hedeflerine de giderdi.
+        PROVISIONING_PROFILE_SPECIFIER: $(TINUX_PROFIL)
+    dependencies:
+      - package: SwiftTerm
+      - package: swift-nio-ssh
+        product: NIOSSH
+      - package: swift-nio
+        product: NIOCore
+      - package: swift-nio
+        product: NIOPosix
+  TinuxTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TinuxTests]
+    configFiles:
+      Debug: Tinux.xcconfig
+      Release: Tinux.xcconfig
+    dependencies:
+      - target: Tinux
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.tinux.ios.tests
+        GENERATE_INFOPLIST_FILE: YES

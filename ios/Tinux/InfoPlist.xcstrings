@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To scan the pairing code your Mac shows." } },
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Mac'inin gösterdiği eşleştirme kodunu taramak için." } }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "To connect directly to your Macs when you are on the same Wi-Fi. Without it, Tinux can still reach them over Tailscale." } },
+        "tr" : { "stringUnit" : { "state" : "translated", "value" : "Aynı Wi-Fi'dayken Mac'lerine doğrudan bağlanmak için. İzin vermezsen Tinux onlara Tailscale üzerinden yine ulaşabilir." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

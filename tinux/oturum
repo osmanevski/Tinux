@@ -1,0 +1,797 @@
+#!/usr/bin/python3
+"""oturum — Tinux's session data helper: lists tmux sessions (and, on macOS, Ghostty/Tinux
+panes outside tmux) as JSON for the Tinux sidebar and the iPhone app.
+
+Python standard library only (python3 3.9+). Runs on the machine whose sessions are listed:
+locally, or on a remote machine through ssh with the script on stdin (nothing is installed).
+Pane contents are kept in memory only; nothing is written to disk or logs.
+
+Agent detection is best effort: Claude Code sessions get state, model, context and sub-agents
+when Claude's own state files exist; Codex/Gemini get a coarse state from the screen; anything
+else is reported as its command name with state "running" (shells as "idle").
+"""
+import argparse
+import glob
+import json
+import locale
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import unicodedata
+
+def _tmux_yolu():
+    """tmux: $TINUX_TMUX, PATH, then the usual places (ssh's PATH often lacks Homebrew)."""
+    z = os.environ.get('TINUX_TMUX')
+    if z:
+        return z
+    for aday in (shutil.which('tmux'), '/opt/homebrew/bin/tmux', '/usr/local/bin/tmux',
+                 '/opt/local/bin/tmux', '/usr/bin/tmux', '/bin/tmux'):
+        if aday and os.access(aday, os.X_OK):
+            return aday
+    return 'tmux'
+
+
+TMUX = _tmux_yolu()
+AYRAC = '@@OTURUM-AYRAC@@'
+JSON_KIP = False         # --json: alt ajanlar da okunur (Mac uygulaması)
+GECMIS = 150          # son istemi bulmak için geriye bakılan satır
+YENILEME_MS = 4000    # liste kendiliğinden yenilenir
+
+SHELLS = {'zsh', 'bash', 'sh', 'fish', 'dash', 'ksh', 'tcsh', 'login',
+          '-zsh', '-bash', '-sh'}
+VER_RE = re.compile(r'^\d+\.\d+\.\d+')
+RULE_RE = re.compile(r'^\s*[─━]{10,}\s*$')
+BAR = '█░▓▒▏▎▍▌▋▊▉'
+STATUS_RE = re.compile(r'^\s*(?P<model>\S.*?)\s+[' + BAR + r']+\s*(?P<ctx>\d{1,3})%\s*(?P<rest>.*?)\s*$')
+MENU_RE = re.compile(r'^❯\s*\d+\.')
+
+
+# ---------------------------------------------------------------- yardımcılar
+
+def utf8_yerel():
+    """Ssh komut olarak çağrıldığında LANG boş olabilir; UTF-8'e zorla."""
+    try:
+        locale.setlocale(locale.LC_ALL, '')
+    except locale.Error:
+        pass
+    if 'UTF-8' not in (locale.nl_langinfo(locale.CODESET) or '').upper().replace('UTF8', 'UTF-8'):
+        os.environ['LC_ALL'] = 'en_US.UTF-8'
+        os.environ['LANG'] = 'en_US.UTF-8'
+        try:
+            locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
+        except locale.Error:
+            pass
+
+
+def genislik(ch):
+    if unicodedata.combining(ch):
+        return 0
+    return 2 if unicodedata.east_asian_width(ch) in ('W', 'F') else 1
+
+
+def temiz(s):
+    s = s.replace('\t', ' ')
+    return ''.join(c for c in s if c >= ' ' and c != '\x7f')
+
+
+def sigdir(s, w, doldur=True):
+    """Metni ekran genişliği w'ye kırp (gerekirse …), istenirse boşlukla doldur."""
+    if w <= 0:
+        return ''
+    s = temiz(s)
+    out, n = [], 0
+    for c in s:
+        cw = genislik(c)
+        if n + cw > w:
+            # son sütuna … koy
+            while out and n + 1 > w:
+                n -= genislik(out.pop())
+            out.append('…')
+            n += 1
+            break
+        out.append(c)
+        n += cw
+    r = ''.join(out)
+    return r + ' ' * (w - n) if doldur else r
+
+
+def once(saniye):
+    if saniye < 0:
+        saniye = 0
+    if saniye < 60:
+        return 'şimdi'
+    dk = saniye // 60
+    if dk < 60:
+        return '%ddk' % dk
+    sa = dk // 60
+    if sa < 48:
+        return '%dsa' % sa
+    return '%dg' % (sa // 24)
+
+
+def saat(ts):
+    t = time.localtime(ts)
+    bugun = time.localtime()
+    if t.tm_yday == bugun.tm_yday and t.tm_year == bugun.tm_year:
+        return time.strftime('%H:%M', t)
+    return time.strftime('%d.%m %H:%M', t)
+
+
+def dogal(ad):
+    return [int(p) if p.isdigit() else p.lower() for p in re.split(r'(\d+)', ad)]
+
+
+# ---------------------------------------------------------------- tmux
+
+class Tmux:
+    def __init__(self, soket=None, soket_yolu=None):
+        self.taban = [TMUX]
+        if soket:
+            self.taban += ['-L', soket]
+        if soket_yolu:
+            self.taban += ['-S', soket_yolu]
+
+    def calistir(self, *args):
+        p = subprocess.run(self.taban + list(args), stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE)
+        return (p.returncode, p.stdout.decode('utf-8', 'replace'),
+                p.stderr.decode('utf-8', 'replace').strip())
+
+    def exec(self, *args):
+        os.execvp(self.taban[0], self.taban + list(args))
+
+
+ALANLAR = ['session_id', 'session_group', 'session_attached', 'session_created',
+           'session_activity', 'window_id', 'window_active', 'pane_id',
+           'pane_active', 'pane_current_command', 'pane_current_path',
+           'socket_path', 'session_name']
+FMT = '\t'.join('#{%s}' % a for a in ALANLAR)
+
+
+class Kayit:
+    """Bir ya da birkaç (aynı pencereleri paylaşan) tmux oturumu."""
+
+    def __init__(self):
+        self.uyeler = []        # [{name,id,attached,created,activity}]
+        self.pencereler = set()
+        self.bolmeler = set()
+        self.bolme = None       # gösterilen bölme (etkin pencerenin etkin bölmesi)
+        self.komut = ''
+        self.dizin = ''
+        self.arac = ''
+        self.model = ''
+        self.efor = ''
+        self.ctx = None
+        self.dal = ''
+        self.proje = ''
+        self.baslik = ''
+        self.durum = ''
+        self.istem = ''
+        self.girdi = None       # son tur sınırı (yalnız Claude; bkz. tur_zamani)
+        self.ajanlar = None     # alt ajanlar (yalnız Claude, --json; bkz. alt_ajanlar)
+        self.su_an = False      # içinde çalıştığımız oturum (ya da grubu)
+
+    @property
+    def ad(self):
+        return self.uyeler[0]['name']
+
+    @property
+    def bagli(self):
+        return sum(u['attached'] for u in self.uyeler)
+
+    @property
+    def acilis(self):
+        return min(u['created'] for u in self.uyeler)
+
+    @property
+    def hareket(self):
+        return max(u['activity'] for u in self.uyeler)
+
+    def hedef(self):
+        """Bağlanılacak üye: bağlı olmayan ilk üye, yoksa ilki."""
+        for u in self.uyeler:
+            if not u['attached']:
+                return u['name']
+        return self.ad
+
+    def arama_metni(self):
+        return ' '.join([u['name'] for u in self.uyeler] + [
+            self.arac, self.model, self.baslik, self.istem, self.proje,
+            self.dizin, self.dal, self.komut if self.arac != 'claude' else '']).lower()
+
+
+def topla(tm):
+    """Tüm oturumları iki tmux çağrısıyla topla ve çözümle."""
+    rc, out, err = tm.calistir('list-panes', '-a', '-F', FMT)
+    if rc != 0:
+        if 'no server' in err or 'error connecting' in err or 'No such file' in err:
+            return [], None
+        raise RuntimeError(err or 'tmux list-panes başarısız')
+
+    oturumlar = {}   # ad -> {meta, panes:[...]}
+    soket = None
+    for satir in out.splitlines():
+        p = satir.split('\t', len(ALANLAR) - 1)
+        if len(p) != len(ALANLAR):
+            continue
+        d = dict(zip(ALANLAR, p))
+        soket = d['socket_path']
+        o = oturumlar.setdefault(d['session_name'], {
+            'name': d['session_name'], 'id': d['session_id'],
+            'group': d['session_group'],
+            'attached': int(d['session_attached'] or 0),
+            'created': int(d['session_created'] or 0),
+            'activity': int(d['session_activity'] or 0),
+            'panes': []})
+        o['panes'].append(d)
+
+    # Pencere paylaşan oturumları birleştir (oturum grupları + bağlı pencereler).
+    ebeveyn = {a: a for a in oturumlar}
+
+    def kok(a):
+        while ebeveyn[a] != a:
+            ebeveyn[a] = ebeveyn[ebeveyn[a]]
+            a = ebeveyn[a]
+        return a
+
+    pencere_sahibi = {}
+    for ad, o in oturumlar.items():
+        for d in o['panes']:
+            w = d['window_id']
+            if w in pencere_sahibi:
+                ebeveyn[kok(ad)] = kok(pencere_sahibi[w])
+            else:
+                pencere_sahibi[w] = ad
+
+    gruplar = {}
+    for ad in oturumlar:
+        gruplar.setdefault(kok(ad), []).append(oturumlar[ad])
+
+    tmux_env = os.environ.get('TMUX', '')
+    ayni_sunucu = bool(tmux_env) and soket is not None and \
+        os.path.realpath(tmux_env.split(',')[0]) == os.path.realpath(soket)
+    benim_bolme = os.environ.get('TMUX_PANE') if ayni_sunucu else None
+    benim_oturum = ('$' + tmux_env.split(',')[-1]) if ayni_sunucu else None
+
+    kayitlar = []
+    for uyeler in gruplar.values():
+        uyeler.sort(key=lambda o: (o['created'], dogal(o['name'])))
+        k = Kayit()
+        for o in uyeler:
+            k.uyeler.append({x: o[x] for x in ('name', 'id', 'attached', 'created', 'activity')})
+            for d in o['panes']:
+                k.pencereler.add(d['window_id'])
+                k.bolmeler.add(d['pane_id'])
+        # gösterilecek bölme: bağlı üye varsa onun etkin bölmesi, yoksa ilk üyeninki
+        ana = next((o for o in uyeler if o['attached']), uyeler[0])
+        sec = next((d for d in ana['panes'] if d['window_active'] == '1' and d['pane_active'] == '1'),
+                   ana['panes'][0])
+        k.bolme = sec['pane_id']
+        k.komut = sec['pane_current_command']
+        k.dizin = sec['pane_current_path']
+        k.su_an = bool(benim_bolme and benim_bolme in k.bolmeler) or \
+            bool(benim_oturum and any(u['id'] == benim_oturum for u in k.uyeler))
+        kayitlar.append(k)
+
+    ekranlar = yakala_hepsi(tm, [k.bolme for k in kayitlar])
+    durumlar = claude_durumlari()
+    for k in kayitlar:
+        cozumle(k, ekranlar.get(k.bolme, ''))
+        # Claude'un kendi durum dosyası ekrandan daha güvenilir (onay bekliyor mu?)
+        d = durumlar.get('bolme:' + (k.bolme or ''))
+        if k.arac == 'claude' and d:
+            k.durum = CLAUDE_DURUM.get(d.get('status'), k.durum)
+            k.girdi = tur_zamani(d)
+            if JSON_KIP and sahip(durumlar, d):
+                k.ajanlar = alt_ajanlar(d.get('cwd'), d.get('sessionId'))
+    return kayitlar, soket
+
+
+def yakala_hepsi(tm, bolmeler):
+    """Tek tmux çağrısıyla tüm bölmelerin son ekranını al (yalnız bellekte)."""
+    sonuc = {}
+    kalan = list(bolmeler)
+    while kalan:
+        args = []
+        for b in kalan:
+            if args:
+                args.append(';')
+            args += ['capture-pane', '-p', '-S', '-%d' % GECMIS, '-t', b, ';',
+                     'display-message', '-p', AYRAC]
+        rc, out, _ = tm.calistir(*args)
+        parcalar = out.split(AYRAC + '\n')
+        tamam = len(parcalar) - 1          # ayraçla biten parça sayısı
+        for b, metin in zip(kalan, parcalar[:tamam]):
+            sonuc[b] = metin
+        if tamam >= len(kalan):
+            break
+        # bir bölme arada kapandıysa: onu atla, kalanlarla sürdür
+        kalan = kalan[tamam + 1:]
+    return sonuc
+
+
+def cozumle(k, metin):
+    satirlar = metin.rstrip('\n').split('\n') if metin else []
+    while satirlar and not satirlar[-1].strip():
+        satirlar.pop()
+    cmd = k.komut
+    alt = satirlar[-15:]
+    alt_metin = '\n'.join(alt)
+    k.proje = os.path.basename(k.dizin.rstrip('/')) or k.dizin
+
+    if cmd in SHELLS:
+        k.arac, k.durum = 'kabuk', 'boşta'
+        return
+    if cmd == 'codex':
+        k.arac = 'codex'
+        alt25 = '\n'.join(satirlar[-25:])
+        if re.search(r'esc to interrupt', alt_metin, re.I):
+            k.durum = 'meşgul'
+        elif re.search(r'Allow command|Would you like to (run|make)|Yes, proceed|approve', alt25, re.I):
+            k.durum = 'onay?'
+        else:
+            k.durum = 'boşta'
+        m = re.search(r'(\d{1,3})% context left', '\n'.join(satirlar[-4:]))
+        if m:
+            k.ctx = 100 - int(m.group(1))
+        return
+    if cmd in ('agy', 'gemini'):
+        k.arac = 'agy'
+        alt25 = '\n'.join(satirlar[-25:])
+        if 'esc to cancel' in alt_metin:
+            k.durum = 'meşgul'
+        elif re.search(r'Allow execution|Waiting for user confirmation|Apply this change|Do you want', alt25):
+            k.durum = 'onay?'
+        else:
+            k.durum = 'boşta'
+        dip = '\n'.join(satirlar[-4:])     # yalnız alt bilgi satırları
+        m = re.search(r'(gemini-[\w.-]+|Gemini \d[\w.]*)', dip)
+        if m:
+            k.model = m.group(1)
+        m = re.search(r'(\d{1,3})% context left', dip)
+        if m:
+            k.ctx = 100 - int(m.group(1))
+        return
+
+    durum_i = None
+    for i in range(len(satirlar) - 1, max(-1, len(satirlar) - 16), -1):
+        if STATUS_RE.match(satirlar[i]):
+            durum_i = i
+            break
+    claude = cmd in ('claude', 'node') or bool(VER_RE.match(cmd)) or durum_i is not None
+    if not claude:
+        k.arac, k.durum = cmd[:12] or '?', 'çalışan'
+        return
+
+    k.arac = 'claude'
+    if durum_i is not None:
+        m = STATUS_RE.match(satirlar[durum_i])
+        mp = [x.strip() for x in m.group('model').split(' · ')]
+        k.model = mp[0]
+        k.efor = mp[1] if len(mp) > 1 else ''
+        k.ctx = int(m.group('ctx'))
+        rest = [x.strip() for x in m.group('rest').split(' · ') if x.strip()]
+        if rest and rest[0].startswith('⎇'):
+            k.dal = rest.pop(0)[1:].strip()
+        if rest:
+            k.proje = rest.pop(0)
+        k.baslik = ' · '.join(rest)
+
+    alt25 = '\n'.join(satirlar[-25:])
+    if 'esc to interrupt' in alt_metin:
+        k.durum = 'meşgul'
+    elif re.search(r'Do you want to|Would you like to|❯ 1\. Yes', alt25):
+        k.durum = 'onay?'
+    else:
+        k.durum = 'boşta'
+
+    # Giriş kutusu: önünde yatay çizgi olan son "❯" satırı. Son istem onun üstünde.
+    ust = durum_i if durum_i is not None else len(satirlar)
+    kutu = None
+    for i in range(min(ust, len(satirlar)) - 1, 0, -1):
+        if satirlar[i].lstrip().startswith('❯') and RULE_RE.match(satirlar[i - 1]):
+            kutu = i - 1
+            break
+    sinir = kutu if kutu is not None else ust
+    for j in range(sinir - 1, -1, -1):
+        s = satirlar[j].strip()
+        if s.startswith('❯') and not MENU_RE.match(s) and len(s) > 1:
+            parca = [s[1:].strip()]
+            for c in satirlar[j + 1:j + 4]:
+                if c.startswith('  ') and c.strip() and not c.lstrip().startswith(('⏺', '⎿', '❯')):
+                    parca.append(c.strip())
+                else:
+                    break
+            k.istem = ' '.join(parca)
+            break
+
+
+# ---------------------------------------------------------------- Claude durum dosyaları
+
+CLAUDE_DURUM = {'busy': 'meşgul', 'waiting': 'onay?', 'needs_user': 'onay?',
+                'blocked': 'onay?', 'idle': 'boşta'}
+
+
+def claude_durumlari():
+    """~/.claude/sessions/<pid>.json: Claude Code'un kendi yazdığı durum.
+
+    Anahtarlar: 'pid:<pid>' ve (tmux içindeyse) 'bolme:%N'. Yalnız yaşayan
+    süreçler. İçerikten yalnız durum, oturum kimliği ve dizin okunur.
+    """
+    sonuc = {}
+    for yol in glob.glob(os.path.expanduser('~/.claude/sessions/*.json')):
+        try:
+            with open(yol) as f:
+                d = json.load(f)
+            pid = int(d.get('pid') or 0)
+            os.kill(pid, 0)
+        except (OSError, ValueError, TypeError):
+            continue
+        kisa = {x: d.get(x) for x in ('pid', 'status', 'sessionId', 'cwd', 'statusUpdatedAt')}
+        sonuc['pid:%d' % pid] = kisa
+        t = d.get('tmux') or ''
+        if '.' in t:
+            sonuc['bolme:' + t.rsplit('.', 1)[1]] = kisa
+    return sonuc
+
+
+def tur_zamani(d):
+    """Claude'un son tur sınırı (mesaj gönderildi ya da yanıt bitti), epoch sn ya da None.
+
+    Claude Code'un kendi durum dosyasındaki statusUpdatedAt: bağlanmak, odaklamak, yeniden
+    boyutlamak ya da ekranın yeniden çizilmesi bunu değiştirmez (tmux session_activity'nin
+    tersine). Transkriptteki sessionId birden çok süreçte aynı olabildiği için ona dayanılmaz.
+    """
+    try:
+        return int(int(d.get('statusUpdatedAt')) / 1000)
+    except (TypeError, ValueError):
+        return None
+
+
+def sahip(durumlar, d):
+    """Aynı sessionId birden çok canlı Claude sürecinde görünebiliyor (devam ettirilen
+    oturumlar). Alt ajanlar yalnız o kimliği en son güncelleyen sürecin satırına yazılır."""
+    sid = d.get('sessionId')
+    if not sid:
+        return False
+    adaylar = [x for a, x in durumlar.items() if a.startswith('pid:') and x.get('sessionId') == sid]
+    en = max(adaylar, key=lambda x: int(x.get('statusUpdatedAt') or 0), default=None)
+    return en is not None and en.get('pid') == d.get('pid')
+
+
+AJAN_CANLI = 45 * 60      # bitmemiş ajanın transkripti bu kadar sessizse bayat sayılır
+AJAN_BITEN = 20 * 60      # biten ajanlar bu kadar süre listede kalır
+AJAN_BITEN_EN_COK = 6
+
+
+def alt_ajanlar(cwd, oturum_kimligi):
+    """Claude oturumunun alt ajanları: yalnız üst veri (<id>.meta.json ve dosya zamanları).
+
+    ~/.claude/projects/<proje>/<oturum>/subagents/agent-<id>.meta.json: description,
+    agentType, parentAgentId, finished. Transkript içeriği okunmaz. Çalışanlar, son
+    AJAN_BITEN saniyede bitenler (en çok AJAN_BITEN_EN_COK) ve ağacı bağlamak için
+    onların ataları döner.
+    """
+    if not cwd or not oturum_kimligi:
+        return None
+    dizin = os.path.expanduser('~/.claude/projects/%s/%s/subagents' % (
+        re.sub(r'[^A-Za-z0-9]', '-', cwd), oturum_kimligi))
+    try:
+        adlar = os.listdir(dizin)
+    except OSError:
+        return []
+    simdi = time.time()
+    zamanlar = {}
+    for ad in adlar:
+        if ad.startswith('agent-') and ad.endswith('.jsonl'):
+            try:
+                st = os.stat(os.path.join(dizin, ad))
+            except OSError:
+                continue
+            zamanlar[ad[6:-6]] = (getattr(st, 'st_birthtime', st.st_mtime), st.st_mtime)
+
+    def meta(aid):
+        try:
+            with open(os.path.join(dizin, 'agent-%s.meta.json' % aid)) as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return None
+
+    secilen, bitenler = {}, []
+    for aid, (bas, son) in zamanlar.items():
+        if simdi - son > max(AJAN_CANLI, AJAN_BITEN):
+            continue
+        m = meta(aid)
+        if not m:
+            continue
+        if m.get('finished'):
+            if simdi - son <= AJAN_BITEN:
+                bitenler.append((son, aid, m))
+        elif simdi - son <= AJAN_CANLI:
+            secilen[aid] = m
+    for _, aid, m in sorted(bitenler, reverse=True)[:AJAN_BITEN_EN_COK]:
+        secilen[aid] = m
+    # Ağaç kopmasın: seçilenlerin ataları da (eski olsalar bile).
+    for aid in list(secilen):
+        ata = secilen[aid].get('parentAgentId')
+        while ata and ata not in secilen and ata in zamanlar:
+            m = meta(ata)
+            if not m:
+                break
+            secilen[ata] = m
+            ata = m.get('parentAgentId')
+
+    sonuc = []
+    for aid, m in secilen.items():
+        bas, son = zamanlar.get(aid, (0, 0))
+        bitti = bool(m.get('finished'))
+        sonuc.append({'id': aid, 'parent': m.get('parentAgentId'),
+                      'desc': (m.get('description') or '')[:120], 'type': m.get('agentType') or '',
+                      'state': 'done' if bitti else 'running',
+                      'background': m.get('requestShape') == 'background',
+                      'started': int(bas), 'ended': int(son) if bitti else None})
+    sonuc.sort(key=lambda a: a['started'])
+    return sonuc
+
+
+def baglam_penceresi(model):
+    m = (model or '').lower()
+    if '1m' in m:
+        return 1000000
+    if re.search(r'-(5|6)[-.]', m) or m.endswith(('-5', '-6')):
+        return 400000      # Opus 5.x: durum satırının yüzdesiyle örtüşüyor (6 Ara 2026)
+    return 200000
+
+
+def transkript_ozeti(cwd, oturum_kimligi):
+    """Transkriptin sonundan model, bağlam yüzdesi ve son istem (yalnız bellekte)."""
+    if not cwd or not oturum_kimligi:
+        return None
+    yol = os.path.expanduser('~/.claude/projects/%s/%s.jsonl' % (
+        re.sub(r'[^A-Za-z0-9]', '-', cwd), oturum_kimligi))
+    try:
+        with open(yol, 'rb') as f:
+            f.seek(0, 2)
+            boy = f.tell()
+            f.seek(max(0, boy - 4 * 1024 * 1024))
+            ham = f.read().decode('utf-8', 'replace')
+        zaman = os.path.getmtime(yol)
+    except OSError:
+        return None
+    model, ctx, istem = '', None, ''
+    for satir in reversed(ham.splitlines()):
+        if model and istem:
+            break
+        try:
+            e = json.loads(satir)
+        except ValueError:
+            continue
+        if e.get('isSidechain'):
+            continue
+        msg = e.get('message') or {}
+        if not model and e.get('type') == 'assistant' and msg.get('usage'):
+            u = msg['usage']
+            model = msg.get('model') or ''
+            t = (u.get('input_tokens') or 0) + (u.get('cache_creation_input_tokens') or 0) + \
+                (u.get('cache_read_input_tokens') or 0)
+            ctx = min(100, int(round(t * 100.0 / baglam_penceresi(model))))
+        elif not istem and e.get('type') == 'user' and not e.get('isMeta'):
+            c = msg.get('content')
+            if isinstance(c, list):
+                c = ' '.join(x.get('text', '') for x in c
+                             if isinstance(x, dict) and x.get('type') == 'text')
+            if isinstance(c, str) and c.strip() and not c.lstrip().startswith('<'):
+                istem = ' '.join(c.split())[:200]
+    adi = re.sub(r'^claude-', '', model)
+    adi = re.sub(r'-(\d+)-(\d+).*$', r' \1.\2', adi).title() if adi else ''
+    return {'model': adi, 'ctx': ctx, 'istem': istem, 'zaman': zaman}
+
+
+# ---------------------------------------------------------------- tmux dışı Ghostty bölmeleri
+
+def tinux_ssh_hedefleri():
+    """~/.config/tinux/config.json'daki makinelerin ssh hedefleri (yoksa boş)."""
+    yol = os.path.join(os.environ.get('TINUX_CONFIG_DIR') or os.path.join(
+        os.environ.get('XDG_CONFIG_HOME') or os.path.expanduser('~/.config'), 'tinux'), 'config.json')
+    try:
+        with open(yol) as f:
+            ayar = json.load(f)
+    except Exception:
+        return set()
+    hedefler = set()
+    for m in ayar.get('machines') or []:
+        for h in (m.get('ssh') or []):
+            if isinstance(h, str) and h:
+                hedefler.add(h.split('@')[-1].lower())
+    return hedefler
+
+
+def uzak_tmux_ssh(komut):
+    """Bu ssh bölmesi uzak bir tmux oturumuna mı bağlı (o oturum zaten listede)?"""
+    parcalar = komut.split()
+    if any(os.path.basename(p) == 'tmux' for p in parcalar):
+        return True
+    hedefler = tinux_ssh_hedefleri()
+    return any(p.split('@')[-1].lower() in hedefler for p in parcalar[1:] if not p.startswith('-'))
+
+
+def ghostty_bolmeleri():
+    """Ghostty'nin tmux dışında açık bölmeleri (salt okunur süreç taraması).
+
+    tmux istemcisi ya da uzak bir tmux'a ssh çalışan bölmeler (komutunda `tmux` geçen ya da
+    Tinux ayarındaki bir makinenin ssh hedefine giden) atlanır: onlar zaten tmux listesinde
+    görünür.
+    """
+    p = subprocess.run(['/bin/ps', '-axo', 'pid=,ppid=,tty=,stat=,pcpu=,comm='],
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    surecler = {}
+    for satir in p.stdout.decode('utf-8', 'replace').splitlines():
+        parca = satir.split(None, 5)
+        if len(parca) < 6:
+            continue
+        try:
+            pid, ppid, cpu = int(parca[0]), int(parca[1]), float(parca[4])
+        except ValueError:
+            continue
+        surecler[pid] = {'pid': pid, 'ppid': ppid, 'tty': parca[2], 'stat': parca[3],
+                         'cpu': cpu, 'ad': os.path.basename(parca[5]).lstrip('-')}
+    ghostty = {pid for pid, s in surecler.items() if s['ad'] == 'ghostty'}
+    if not ghostty:
+        return []
+
+    def ghostty_altinda(pid):
+        for _ in range(64):
+            s = surecler.get(pid)
+            if not s or s['ppid'] <= 1:
+                return False
+            if s['ppid'] in ghostty:
+                return True
+            pid = s['ppid']
+        return False
+
+    ttyler = {}
+    for s in surecler.values():
+        if s['tty'] not in ('??', '-', '') and ghostty_altinda(s['pid']):
+            ttyler.setdefault(s['tty'], []).append(s)
+
+    durumlar = claude_durumlari()
+    adaylar = []
+    for tty, liste in ttyler.items():
+        on = [s for s in liste if '+' in s['stat']] or liste
+        pidler = {s['pid'] for s in on}
+        # en derindeki ön plan süreci (ön planda çocuğu olmayan)
+        uc = [s for s in on if not any(x['ppid'] == s['pid'] for x in on)]
+        sec = max(uc or on, key=lambda s: s['pid'])
+        ad = sec['ad']
+        if ad == 'tmux':
+            continue
+        if ad == 'ssh':
+            q = subprocess.run(['/bin/ps', '-o', 'command=', '-p', str(sec['pid'])],
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            if uzak_tmux_ssh(q.stdout.decode('utf-8', 'replace')):
+                continue
+        adaylar.append((tty, sec, liste, pidler))
+
+    dizinler = {}
+    if adaylar:
+        q = subprocess.run(['/usr/sbin/lsof', '-a', '-d', 'cwd', '-Fpn', '-p',
+                            ','.join(str(a[1]['pid']) for a in adaylar)],
+                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        pid = None
+        for satir in q.stdout.decode('utf-8', 'replace').splitlines():
+            if satir.startswith('p'):
+                pid = int(satir[1:])
+            elif satir.startswith('n') and pid is not None:
+                dizinler[pid] = satir[1:]
+
+    sonuc = []
+    for tty, sec, liste, pidler in adaylar:
+        ad = sec['ad']
+        k = {'kind': 'pane', 'id': 'tty:' + tty, 'name': tty, 'target': '/dev/' + tty,
+             'members': [], 'attached': 1, 'tty': '/dev/' + tty, 'pid': sec['pid'],
+             'model': '', 'ctx': None, 'title': '', 'prompt': '', 'created': 0}
+        try:
+            st = os.stat('/dev/' + tty)
+            k['activity'] = int(max(st.st_mtime, st.st_atime))
+        except OSError:
+            k['activity'] = 0
+        k['cwd'] = dizinler.get(sec['pid'], '')
+        cpu = sum(s['cpu'] for s in liste)
+        if ad in SHELLS:
+            k['tool'], k['state'] = 'shell', 'idle'
+        elif ad == 'claude' or VER_RE.match(ad):
+            k['tool'] = 'claude'
+            d = durumlar.get('pid:%d' % sec['pid']) or {}
+            k['state'] = {'meşgul': 'busy', 'onay?': 'waiting'}.get(
+                CLAUDE_DURUM.get(d.get('status')), 'idle' if d else ('busy' if cpu > 5 else 'idle'))
+            k['cwd'] = d.get('cwd') or k['cwd']
+            k['input'] = tur_zamani(d)
+            if sahip(durumlar, d):
+                k['agents'] = alt_ajanlar(d.get('cwd'), d.get('sessionId'))
+            oz = transkript_ozeti(d.get('cwd'), d.get('sessionId'))
+            if oz:
+                k['model'], k['ctx'], k['prompt'] = oz['model'], oz['ctx'], oz['istem']
+                k['activity'] = max(k['activity'], int(oz['zaman']))
+        elif ad in ('codex', 'agy', 'gemini'):
+            k['tool'] = 'agy' if ad == 'gemini' else ad
+            k['state'] = 'busy' if cpu > 5 else 'idle'
+        else:
+            k['tool'], k['state'] = ad[:12], 'running'
+        k['project'] = os.path.basename(k['cwd'].rstrip('/')) or k['cwd']
+        sonuc.append(k)
+    return sonuc
+
+
+# ---------------------------------------------------------------- JSON (Mac uygulaması için)
+
+ARAC_JSON = {'kabuk': 'shell'}
+DURUM_JSON = {'meşgul': 'busy', 'onay?': 'waiting', 'boşta': 'idle', 'çalışan': 'running'}
+
+
+def json_yaz(kayitlar, bolmeler):
+    cikti = []
+    for k in kayitlar:
+        cikti.append({
+            'kind': 'tmux', 'id': k.uyeler[0]['id'], 'name': k.ad, 'target': k.hedef(),
+            'members': [u['name'] for u in k.uyeler],
+            'attachedMembers': [u['name'] for u in k.uyeler if u['attached']],
+            'attached': k.bagli, 'tool': ARAC_JSON.get(k.arac, k.arac),
+            'state': DURUM_JSON.get(k.durum, k.durum), 'model': k.model, 'ctx': k.ctx,
+            'project': k.proje, 'cwd': k.dizin, 'title': k.baslik, 'prompt': k.istem,
+            'activity': k.hareket, 'created': k.acilis, 'tty': '', 'pid': 0,
+            'input': k.girdi, 'agents': k.ajanlar})
+    cikti.extend(bolmeler)
+    json.dump({'host': os.uname()[1], 'now': int(time.time()), 'tmux': TMUX,
+               'sessions': cikti}, sys.stdout, ensure_ascii=False)
+    sys.stdout.write('\n')
+
+
+# ---------------------------------------------------------------- liste (düz metin)
+
+
+def ana():
+    utf8_yerel()
+    ap = argparse.ArgumentParser(prog='oturum', description='List tmux sessions as JSON (Tinux helper).')
+    ap.add_argument('-L', '--socket', help='tmux socket name (tmux -L)')
+    ap.add_argument('-S', '--socket-path', help='tmux socket path (tmux -S)')
+    ap.add_argument('--json', action='store_true', help='write the JSON list and exit (default)')
+    ap.add_argument('--ghostty', action='store_true', help='also list Ghostty/Tinux panes outside tmux (macOS)')
+    ap.add_argument('--check', action='store_true', help='print tmux/python versions as JSON and exit')
+    a = ap.parse_args()
+    if a.check:
+        v = None
+        try:
+            v = subprocess.run([TMUX, '-V'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+                               ).stdout.decode('utf-8', 'replace').strip() or None
+        except OSError:
+            pass
+        json.dump({'tmux': TMUX if v else None, 'tmuxVersion': v, 'python': sys.version.split()[0],
+                   'host': os.uname()[1], 'os': os.uname()[0]}, sys.stdout)
+        sys.stdout.write('\n')
+        return 0
+    if not os.access(TMUX, os.X_OK) and not shutil.which(TMUX):
+        print('tmux not found', file=sys.stderr)
+        return 3
+    tm = Tmux(a.socket, a.socket_path)
+    global JSON_KIP
+    JSON_KIP = True
+    try:
+        kayitlar, _ = topla(tm)
+    except RuntimeError as e:
+        print('tmux: %s' % e, file=sys.stderr)
+        kayitlar = []
+    bolmeler = []
+    if a.ghostty and sys.platform == 'darwin':
+        try:
+            bolmeler = ghostty_bolmeleri()
+        except Exception as e:      # tarama listeyi düşürmesin
+            print('ghostty scan: %s' % e, file=sys.stderr)
+    json_yaz(sorted(kayitlar, key=lambda k: -k.hareket), bolmeler)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(ana())

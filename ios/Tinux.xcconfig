@@ -1,0 +1,11 @@
+// Tinux iOS — yapı ayarlarının varsayılanları (depoda). Kişisel değerler git dışı yerel.xcconfig'te;
+// örnek: yerel.xcconfig.example. Takım boşken simülatör derlemesi imzasız çalışır.
+PRODUCT_BUNDLE_IDENTIFIER = app.tinux.ios
+DEVELOPMENT_TEAM =
+// Eşleştirme öncesi tek-makine sürümünden geçişte, kaydedilmemiş alanların o sürümdeki
+// varsayılanları: "<kullanıcı> <yerel ad> <tailnet adı> <port>". Yeni kurulumlarda boş kalır.
+TINUX_GECIS_VARSAYILAN =
+// Projeden ios/'a göreli önek (yalnız tools/proje-tailscale.sh'in ayrı ürettiği projede dolu).
+TINUX_KOK =
+
+#include? "yerel.xcconfig"

@@ -1,0 +1,1155 @@
+#!/usr/bin/env python3
+# tinux — command line for Tinux: drive the browser panel in a Tinux window (for agents), pair
+# phones, install the agent skill, show versions.
+#
+# One file, Python standard library only (macOS /usr/bin/python3, 3.9+; Linux python3). To use it
+# on a remote machine copy it to ~/.local/bin/tinux (Tinux Settings → Machines can do that).
+# Messages follow the locale (LANG / LC_ALL / LC_MESSAGES starting with "tr" → Turkish; override
+# with TINUX_LANG=en|tr).
+#
+# Talks to Tinux over local Unix sockets: ~/.tinux/tarayici/*.sock
+#   yerel-<machine>-<pid>.sock          Tinux running on this machine
+#   uzak-<machine>-<pid>-<time>.sock    ssh reverse forward from Tinux on another Mac (sshd creates it)
+#   yedek.sock                          headless backup browser on this machine
+# With several live sockets: the Tinux that shows the caller's tmux session/pane in a window,
+# else the most recent. Stale sockets (no listener) are skipped and removed.
+# When no Tinux window answers and this machine is a backup machine (settings
+# `browser.backup: true` in ~/.config/tinux/config.json, or TINUX_YEDEK=1), commands go to the
+# headless backup browser, started on demand (<Tinux.app>/Contents/MacOS/ghostty --tinux-yedek;
+# it quits by itself when idle).
+#
+# Command names follow Vercel's agent-browser; no code was taken from it.
+import base64
+import json
+import os
+import socket
+import stat
+import subprocess
+import sys
+import time
+
+AD = "tinux"
+PROTOKOL = 1
+KLASOR = os.path.join(os.path.expanduser("~"), "." + AD, "tarayici")
+YEDEK = os.path.join(KLASOR, "yedek.sock")
+SON_HEDEF = os.path.join(KLASOR, "son-hedef.json")
+UYGULAMA = "Tinux.app"
+
+
+# ---------- language ----------
+
+def _dil():
+    z = os.environ.get("TINUX_LANG")
+    if z:
+        return "tr" if z.lower().startswith("tr") else "en"
+    for k in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        v = os.environ.get(k)
+        if v:
+            return "tr" if v.lower().startswith("tr") else "en"
+    return "en"
+
+
+DIL = _dil()
+# Turkish messages, keyed by the English text.
+TR = {
+    " (previous page: %s; not reopened automatically)": " (önceki sayfa: %s; kendiliğinden açılmadı)",
+    " · NEW VERSION AVAILABLE (TINUX.md: Taking a new Ghostty release)": " · YENİ SÜRÜM VAR (TINUX.md: Yeni Ghostty sürümünü almak)",
+    " · up to date": " · güncel",
+    "%s CLI · protocol %d": "%s CLI · protokol %d",
+    "%s is back; commands go to its panel again, the backup's page is not there: reopen it if needed%s.": "%s geri geldi; komutlar yeniden onun paneline gidiyor, yedekteki sayfa orada yok: gerekirse yeniden aç%s.",
+    "%s not found: the backup can't start": "%s bulunamadı: yedek başlatılamaz",
+    "(not installed)": "(kurulu değil)",
+    "--%s needs a value": "--%s bir değer bekliyor",
+    "Ghostty base: %s": "Ghostty tabanı: %s",
+    "On first connect the app checks this machine's host key; the fingerprint must be one of:": "Uygulama ilk bağlantıda bu makinenin sunucu anahtarını denetler; parmak izi bunlardan biri olmalı:",
+    "SKILL.md not found next to the CLI (app bundle or repo)": "SKILL.md CLI'nin yanında bulunamadı (uygulama paketi ya da depo)",
+    "Tinux did not answer in time": "Tinux zamanında cevap vermedi",
+    "added: %s  %s  (%s)": "eklendi: %s  %s  (%s)",
+    "addresses: %s": "adresler: %s",
+    "already added: %s (%s)": "zaten ekli: %s (%s)",
+    "app: %s · version %s · build %s · commit %s": "uygulama: %s · sürüm %s · yapı %s · commit %s",
+    "app: not found (%s)": "uygulama: bulunamadı (%s)",
+    "binary: %s": "ikili: %s",
+    "cancelled": "vazgeçildi",
+    "checked now": "şimdi soruldu",
+    "could not check (network?)": "sorulamadı (ağ?)",
+    "could not start the backup browser: %s": "yedek tarayıcı başlatılamadı: %s",
+    "error: %s": "hata: %s",
+    "latest Ghostty: %s (%s)%s": "en son Ghostty: %s (%s)%s",
+    "latest Ghostty: unknown%s (`%s version --check` asks)": "en son Ghostty: bilinmiyor%s (`%s version --check` sorar)",
+    "live": "canlı",
+    "live · backup · %s tabs · sync: %s": "canlı · yedek · %s sekme · eşitleme: %s",
+    "lost the connection to %s; switched to the backup browser on %s, open the page again%s.": "%s bağlantısı koptu; %s makinesindeki yedek tarayıcıya geçildi, sayfa yeniden açılmalı%s.",
+    "machine: %s · user: %s": "makine: %s · kullanıcı: %s",
+    "no %s window connected; used the backup (invisible) browser on %s.": "bağlı %s penceresi yok; %s makinesindeki yedek (görünmez) tarayıcı kullanıldı.",
+    "no Tinux connected: no socket in %s answered.\nTinux is not open on this machine and no Tinux on another Mac has an ssh bridge here (enable \"Let agents here use the browser\" for this machine in Tinux Settings → Machines).%s": "bağlı bir Tinux yok: %s içinde cevap veren soket bulunamadı.\nBu makinede Tinux açık değil ve başka bir Mac'teki Tinux'un buraya ssh köprüsü yok (Tinux Ayarlar → Makineler'de bu makine için \"Buradaki ajanlar tarayıcıyı kullanabilsin\"i aç).%s",
+    "no Tinux window is connected and the backup browser could not start: %s not found (/Applications or ~/Applications; or %s_UYGULAMA=<path>/%s)": "bağlı bir Tinux penceresi yok ve yedek tarayıcı başlatılamadı: %s bulunamadı (/Applications ya da ~/Applications; ya da %s_UYGULAMA=<yol>/%s)",
+    "no answer (%s)": "cevapsız (%s)",
+    "no answer (the bridge is open but Tinux did not respond)": "yanıt yok (köprü açık ama Tinux cevap vermedi)",
+    "no matching phone: %s (%s phone list)": "eşleşen telefon yok: %s (%s phone list)",
+    "no paired phones (%s)": "eşleşmiş telefon yok (%s)",
+    "no public key given: %s phone add 'ssh-ed25519 AAAA… tinux-ios@iPhone'": "açık anahtar verilmedi: %s phone add 'ssh-ed25519 AAAA… tinux-ios@iPhone'",
+    "no readable host keys": "okunabilir sunucu anahtarı yok",
+    "no window sockets: %s": "pencere soketi yok: %s",
+    "not running": "çalışmıyor",
+    "not running; starts with the first command": "çalışmıyor; ilk komutta başlatılır",
+    "note: %s": "not: %s",
+    "public key is damaged (its base64 body does not match its type); copy it from the app again": "açık anahtar bozuk (base64 gövdesi türüyle uyuşmuyor); uygulamadan yeniden kopyala",
+    "public key not recognised (expected: %s …)": "açık anahtar tanınmadı (beklenen: %s …)",
+    "removed: %s  %s": "silindi: %s  %s",
+    "running": "çalışıyor",
+    "say what to remove: a name, a fingerprint or the number from `list`": "ne silineceğini söyle: ad, parmak izi ya da `list`teki numara",
+    "several matches; remove by number": "birden çok eşleşme; numarayla sil",
+    "ssh bridge": "ssh köprüsü",
+    "stale (no listener), removed": "bayat (dinleyen yok), silindi",
+    "stale socket: %s (Tinux quit or the bridge dropped)": "soket bayat: %s (Tinux kapanmış ya da köprü kopmuş)",
+    "target: %s window @ %s (%s) · %s": "hedef: %s penceresi @ %s (%s) · %s",
+    "target: backup (invisible) browser @ %s · %s": "hedef: yedek (görünmez) tarayıcı @ %s · %s",
+    "target: none (no %s window connected; this machine is not a backup machine)": "hedef: yok (bağlı %s penceresi yok; bu makine yedek makinesi değil)",
+    "the %s window": "%s penceresi",
+    "the %s window on %s": "%s penceresi (%s)",
+    "the Tinux window": "Tinux penceresi",
+    "the app's last check": "uygulamanın son denetimi",
+    "the backup browser did not answer within 20 s (%s)": "yedek tarayıcı 20 sn içinde cevap vermedi (%s)",
+    "this machine": "bu makine",
+    "unknown command: %s (%s help)": "bilinmeyen alt komut: %s (%s help)",
+    "unknown error": "bilinmeyen hata",
+    "unknown: phone %s (add | list | remove | info)": "bilinmeyen: phone %s (add | list | remove | info)",
+    "usage: %s skill install [--yes] | uninstall [--yes] | list": "kullanım: %s skill install [--yes] | uninstall [--yes] | list",
+    "installed": "kurulu",
+    "link": "bağ",
+    "not installed": "kurulu değil",
+    "tool not found, skipped": "araç yok, atlandı",
+    "no agent tool found (looked for %s)": "ajan aracı bulunamadı (bakılan: %s)",
+    "Install the Tinux browser skill to:\n%s\nContinue? [y/N] ": "Tinux tarayıcı becerisi şuralara kurulsun:\n%s\nDevam? [e/H] ",
+    "Remove the Tinux browser skill from:\n%s\nContinue? [y/N] ": "Tinux tarayıcı becerisi şuralardan kaldırılsın:\n%s\nDevam? [e/H] ",
+    "not installed anywhere": "hiçbir yerde kurulu değil",
+    "add --yes to run without a prompt": "sormadan çalıştırmak için --yes ekle",
+    "removed: %s (%s)": "kaldırıldı: %s (%s)",
+    "installed: %s (%s)": "kuruldu: %s (%s)",
+    "skipped (not found): %s": "atlandı (yok): %s",
+    "warning: %s": "uyarı: %s",
+    "your session is not visible in that window": "oturum penceresinde görünmüyor",
+    "your session is visible in that window": "oturumun bu pencerede görünüyor",
+}
+
+
+def T(s, *a):
+    """English message, Turkish when the locale is Turkish; printf-style arguments."""
+    m = TR.get(s, s) if DIL == "tr" else s
+    return (m % a) if a else m
+
+
+# ---------- settings (~/.config/tinux/config.json, written by the app) ----------
+
+def ayar():
+    k = os.environ.get("TINUX_CONFIG_DIR") or os.path.join(
+        os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "tinux")
+    try:
+        with open(os.path.join(os.path.expanduser(k), "config.json")) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def bu_makine_adi():
+    t = ayar().get("thisMac") or {}
+    return t.get("name") or t.get("id") or socket.gethostname().split(".")[0]
+
+YARDIM_EN = """usage: {ad} browser <command> [arguments] [options]
+
+Navigate:  open <url> · navigate <url> · back · forward · reload · url · title
+Read:      snapshot [-i|--interactive] [-c|--compact] [-d N] [-s <selector>]
+           get title|url|text|html|value|attr|count|box|styles [<selector>] [<attribute>]
+           is visible|hidden|enabled|disabled|checked|editable <selector>
+Act:       click <s> · dblclick <s> · hover <s> · focus <s> · fill <s> <text> · type [<s>] <text>
+           press [<s>] <key>   (Enter, Tab, Escape, Control+a, ArrowDown …)
+           select <s> <value…> [--by value|label] · check <s> · uncheck <s>
+           scroll up|down|left|right [px] [--selector <s>]
+           find role|text|label|placeholder|alt|title|testid <value> [action] [value] [--name N] [--exact]
+           find first|last <s> [action] · find nth <n> <s> [action]
+Wait:      wait <ms> · wait <selector> [--state visible|hidden|attached|detached]
+           wait --text <t> · wait --url <pattern> · wait --load-state load|domcontentloaded|networkidle
+           wait --fn <js>   (all take --timeout-ms N, default 10000)
+Other:     eval <js> · screenshot [<path>] [--out <path>] · console [--clear] · errors [--clear]
+           zoom [percent] · close · tab [list] · tab new [url] [--label L] · tab <id> · tab close [id]
+           status   (which browser commands go to, sockets)
+Cookies:   sync status · sync exclude <domain> · sync include <domain> · sync off · sync on
+           (cookie sync between two Macs; values are never shown, only domains and counts)
+
+Selector: a snapshot ref (@e3), CSS, text=…, xpath=… or //…
+Global:   --json · --snapshot-after (interactive snapshot after commands that change the page)
+          --tab <t1|label> · --socket <path> (or the {AD_UST}_SOKET environment variable)
+
+The browser lives in a Tinux window. When called from a remote (ssh/tmux) session, "localhost" is
+the browser's machine, not yours. If no Tinux window is connected and this machine is a backup
+machine, commands go to the invisible backup browser: page state does not carry over, sign-ins
+(cookies) are synced.
+
+Other commands:  {ad} phone …   pair phones (see `{ad} phone help`)
+                 {ad} skill install   install the agent skill (Claude Code, Gemini, Codex …)
+                 {ad} version [--check]
+"""
+
+YARDIM_TR = """kullanım: {ad} browser <komut> [argümanlar] [seçenekler]
+
+Gezinme:   open <url> · navigate <url> · back · forward · reload · url · title
+Okuma:     snapshot [-i|--interactive] [-c|--compact] [-d N] [-s <seçici>]
+           get title|url|text|html|value|attr|count|box|styles [<seçici>] [<öznitelik>]
+           is visible|hidden|enabled|disabled|checked|editable <seçici>
+Eylem:     click <s> · dblclick <s> · hover <s> · focus <s> · fill <s> <metin> · type [<s>] <metin>
+           press [<s>] <tuş>   (Enter, Tab, Escape, Control+a, ArrowDown …)
+           select <s> <değer…> [--by value|label] · check <s> · uncheck <s>
+           scroll up|down|left|right [px] [--selector <s>]
+           find role|text|label|placeholder|alt|title|testid <değer> [eylem] [değer] [--name N] [--exact]
+           find first|last <s> [eylem] · find nth <n> <s> [eylem]
+Bekleme:   wait <ms> · wait <seçici> [--state visible|hidden|attached|detached]
+           wait --text <t> · wait --url <desen> · wait --load-state load|domcontentloaded|networkidle
+           wait --fn <js>   (hepsinde --timeout-ms N, varsayılan 10000)
+Diğer:     eval <js> · screenshot [<yol>] [--out <yol>] · console [--clear] · errors [--clear]
+           zoom [yüzde] · close · tab [list] · tab new [url] [--label L] · tab <id> · tab close [id]
+           status   (hangi tarayıcıya konuşulduğu, soketler)
+Çerezler:  sync status · sync exclude <alan> · sync include <alan> · sync off · sync on
+           (iki Mac arası çerez eşitleme; değer gösterilmez, yalnız alan adı ve sayı)
+
+Seçici: snapshot'taki ref (@e3), CSS, text=…, xpath=… ya da //…
+Genel:  --json · --snapshot-after (değiştiren komutlardan sonra -i snapshot) · --tab <t1|etiket>
+        --socket <yol> (ya da {AD_UST}_SOKET ortam değişkeni)
+
+Tarayıcı, Tinux penceresindedir. Uzak (ssh/tmux) oturumdan çağrıldıysa "localhost" tarayıcının
+makinesidir, senin makinen değil. Bağlı Tinux penceresi yoksa ve bu makine yedek makinesiyse komutlar
+görünmez yedek tarayıcıya gider: sayfa durumu taşınmaz, girişler (çerezler) eşitlenmiştir.
+
+Diğer komutlar:  {ad} phone …   telefon eşleştirme (`{ad} phone help`)
+                 {ad} skill install   ajan becerisini kur (Claude Code, Gemini, Codex …)
+                 {ad} version [--check]
+"""
+
+BOOL = {"json", "snapshot-after", "interactive", "compact", "exact", "clear", "full", "help", "verbose"}
+DEGERLI = {"tab", "socket", "selector", "depth", "state", "text", "url", "load", "load-state", "fn", "timeout-ms",
+           "timeout", "by", "name", "label", "out", "limit"}
+KISA = {"-i": "interactive", "-c": "compact", "-d": "depth", "-s": "selector", "-o": "out", "-h": "help",
+        "-t": "tab"}
+
+
+def hata(m, kod=1):
+    sys.stderr.write(T("error: %s") % m + "\n")
+    sys.exit(kod)
+
+
+def ayristir(argv):
+    poz, op = [], {}
+    i = 0
+    bitti = False
+    while i < len(argv):
+        a = argv[i]
+        if bitti or a == "-" or not a.startswith("-") or (a.startswith("-") and a[1:2].isdigit()):
+            poz.append(a)
+        elif a == "--":
+            bitti = True
+        else:
+            if a in KISA:
+                ad = KISA[a]
+                deger = None
+            elif a.startswith("--"):
+                ad, _, deger = a[2:].partition("=")
+                if not _:
+                    deger = None
+            else:
+                poz.append(a)
+                i += 1
+                continue
+            if ad in BOOL and deger is None:
+                op[ad] = True
+            elif deger is not None:
+                op[ad] = deger
+            else:
+                if i + 1 >= len(argv):
+                    hata(T("--%s needs a value", ad))
+                op[ad] = argv[i + 1]
+                i += 1
+        i += 1
+    return poz, op
+
+
+# ---------- çağıran ----------
+
+def tmux_bilgisi():
+    t = os.environ.get("TMUX")
+    if not t:
+        return {}
+    soket = t.split(",")[0]
+    tmux = None
+    for aday in ("/opt/homebrew/bin/tmux", "/usr/local/bin/tmux", "/usr/bin/tmux"):
+        if os.access(aday, os.X_OK):
+            tmux = aday
+            break
+    if tmux is None:
+        from shutil import which
+        tmux = which("tmux")
+    if not tmux:
+        return {}
+    hedef = ["-t", os.environ["TMUX_PANE"]] if os.environ.get("TMUX_PANE") else []
+    try:
+        r = subprocess.run([tmux, "-S", soket, "display-message", "-p"] + hedef +
+                           ["#{session_name}\t#{session_group}"], capture_output=True, text=True, timeout=3)
+        ad, _, grup = r.stdout.strip().partition("\t")
+        if not ad:
+            return {}
+        b = {"tmux_session": ad, "tmux_group": grup}
+        r = subprocess.run([tmux, "-S", soket, "list-clients", "-t", ad, "-F", "#{client_tty}"],
+                           capture_output=True, text=True, timeout=3)
+        b["tmux_client_ttys"] = [x for x in r.stdout.split("\n") if x]
+        return b
+    except Exception:
+        return {}
+
+
+def cagiran():
+    c = {"host": socket.gethostname(), "pid": os.getpid()}
+    for fd in (0, 1, 2):
+        try:
+            c["tty"] = os.ttyname(fd)
+            break
+        except OSError:
+            continue
+    c.update(tmux_bilgisi())
+    return c
+
+
+# ---------- soket ----------
+
+def gonder(yol, istek, zaman=60.0):
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(zaman)
+    try:
+        s.connect(yol)
+        s.sendall((json.dumps(istek) + "\n").encode())
+        parcalar = []
+        while True:
+            p = s.recv(1 << 16)
+            if not p:
+                break
+            parcalar.append(p)
+            if p.endswith(b"\n"):
+                break
+    finally:
+        s.close()
+    veri = b"".join(parcalar).strip()
+    if not veri:
+        raise ConnectionError(T("no answer (the bridge is open but Tinux did not respond)"))
+    return json.loads(veri.decode())
+
+
+def adaylar():
+    try:
+        adlar = os.listdir(KLASOR)
+    except FileNotFoundError:
+        return []
+    l = []
+    for ad in adlar:
+        if not ad.endswith(".sock"):
+            continue
+        yol = os.path.join(KLASOR, ad)
+        try:
+            st = os.lstat(yol)
+        except OSError:
+            continue
+        if not stat.S_ISSOCK(st.st_mode) or st.st_uid != os.getuid() or yol == YEDEK:
+            continue
+        l.append((st.st_mtime, yol))
+    l.sort(reverse=True)
+    return [y for _, y in l]
+
+
+def kesfet(c, ayrintili=False):
+    """(yol, merhaba yanıtı) ya da hata. Görünür olan > en yeni canlı."""
+    sabit = os.environ.get(AD.upper() + "_SOKET")
+    if sabit:
+        return sabit, None, []
+    canli, rapor = [], []
+    for yol in adaylar():
+        try:
+            m = gonder(yol, {"v": PROTOKOL, "cmd": "merhaba", "caller": c}, zaman=3.0)
+            if not m.get("ok"):
+                rapor.append((yol, T("error: %s", str(m.get("error")))))
+                continue
+            canli.append((yol, m.get("data") or {}))
+            rapor.append((yol, T("live") + " · " + json.dumps(m.get("data"), ensure_ascii=False)))
+        except (ConnectionRefusedError, FileNotFoundError):
+            # Dinleyeni yok: bayat. Ölmüş yerel Tinux'un ya da kopmuş köprünün artığı.
+            rapor.append((yol, T("stale (no listener), removed")))
+            try:
+                os.unlink(yol)
+            except OSError:
+                pass
+        except Exception as e:
+            rapor.append((yol, T("no answer (%s)", e)))
+    if ayrintili:
+        return None, None, rapor
+    for yol, d in canli:
+        if d.get("visible"):
+            return yol, d, rapor
+    if canli:
+        return canli[0][0], canli[0][1], rapor
+    return None, None, rapor
+
+
+# ---------- yedek (başsız) tarayıcı ----------
+
+def yedek_makinesi_mi():
+    """Backup machine: settings browser.backup (TINUX_YEDEK=0/1 overrides)."""
+    z = os.environ.get(AD.upper() + "_YEDEK")
+    if z in ("0", "1"):
+        return z == "1"
+    return bool((ayar().get("browser") or {}).get("backup"))
+
+
+def uygulama_ikilisi():
+    """Yedek için Tinux ikilisi: ortam, bu betiğin içinde durduğu paket, /Applications, ~/Applications."""
+    adaylar = []
+    z = os.environ.get(AD.upper() + "_UYGULAMA")
+    if z:
+        adaylar.append(z)
+    gercek = os.path.realpath(os.path.abspath(sys.argv[0]))
+    i = gercek.find(".app/Contents/")
+    if i > 0:
+        adaylar.append(gercek[:i + 4])
+    adaylar += ["/Applications/" + UYGULAMA, os.path.expanduser("~/Applications/" + UYGULAMA)]
+    for a in adaylar:
+        b = a if a.endswith("/ghostty") else os.path.join(a, "Contents", "MacOS", "ghostty")
+        if os.access(b, os.X_OK):
+            return b
+    return None
+
+
+def yedek_yokla(c):
+    try:
+        m = gonder(YEDEK, {"v": PROTOKOL, "cmd": "merhaba", "caller": c}, zaman=5.0)
+        return m.get("data") or {} if m.get("ok") else None
+    except Exception:
+        return None
+
+
+def yedek_hazirla(c):
+    """(yol, merhaba) ya da hata iletisi. Çalışmıyorsa başlatır, soket cevap verene dek bekler."""
+    d = yedek_yokla(c)
+    if d is not None:
+        return YEDEK, d
+    ikili = uygulama_ikilisi()
+    if not ikili:
+        return None, T("no Tinux window is connected and the backup browser could not start: %s not found "
+                       "(/Applications or ~/Applications; or %s_UYGULAMA=<path>/%s)", UYGULAMA, AD.upper(), UYGULAMA)
+    try:
+        subprocess.Popen([ikili, "--tinux-yedek"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True, close_fds=True)
+    except OSError as e:
+        return None, T("could not start the backup browser: %s", e)
+    son = time.time() + 20
+    while time.time() < son:
+        time.sleep(0.25)
+        d = yedek_yokla(c)
+        if d is not None:
+            return YEDEK, d
+    return None, T("the backup browser did not answer within 20 s (%s)", ikili)
+
+
+# ---------- geçiş notu ----------
+
+def cagiran_anahtari(c):
+    return "%s|%s" % (c.get("host", "?"), c.get("tmux_session") or c.get("tty") or "?")
+
+
+def son_hedef_oku():
+    try:
+        with open(SON_HEDEF) as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def son_hedef_yaz(c, tur, makine, sayfa):
+    d = son_hedef_oku()
+    once = d.get(cagiran_anahtari(c)) or {}
+    if sayfa is None and once.get("tur") == tur:
+        sayfa = once.get("sayfa")
+    d[cagiran_anahtari(c)] = {"tur": tur, "makine": makine, "sayfa": sayfa, "zaman": int(time.time())}
+    if len(d) > 200:
+        for k, _ in sorted(d.items(), key=lambda x: x[1].get("zaman", 0))[:len(d) - 200]:
+            d.pop(k, None)
+    gecici = "%s.%d" % (SON_HEDEF, os.getpid())
+    try:
+        fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            json.dump(d, f)
+        os.replace(gecici, SON_HEDEF)
+    except OSError:
+        pass
+
+
+def gecis_notu(c, tur, makine):
+    """Bu çağıranın önceki hedefi farklıysa açık bir not; yedek kullanılıyorsa her seferinde tek satır."""
+    once = son_hedef_oku().get(cagiran_anahtari(c))
+    onceki = T(" (previous page: %s; not reopened automatically)", once["sayfa"]) if once and once.get("sayfa") else ""
+    if once and once.get("tur") == "panel" and tur == "yedek":
+        return T("lost the connection to %s; switched to the backup browser on %s, open the page again%s.",
+                 once.get("makine") or T("the Tinux window"), makine or bu_makine_adi(), onceki)
+    if once and once.get("tur") == "yedek" and tur == "panel":
+        kim = T("the %s window on %s", AD.capitalize(), makine) if makine else T("the %s window", AD.capitalize())
+        return T("%s is back; commands go to its panel again, the backup's page is not there: "
+                 "reopen it if needed%s.", kim, onceki)
+    if tur == "yedek":
+        return T("no %s window connected; used the backup (invisible) browser on %s.", AD.capitalize(), makine or bu_makine_adi())
+    return None
+
+
+# ---------- sürüm ----------
+
+GHOSTTY_KAYNAK = "https://release.files.ghostty.org/appcast.xml"
+
+
+def surum_kiyasla(x, y):
+    a = [int(p) if p.isdigit() else 0 for p in x.split(".")]
+    b = [int(p) if p.isdigit() else 0 for p in y.split(".")]
+    n = max(len(a), len(b))
+    a += [0] * (n - len(a))
+    b += [0] * (n - len(b))
+    return (a > b) - (a < b)
+
+
+def ghostty_en_son():
+    """Ghostty'nin kararlı beslemesindeki en büyük X.Y.Z (ağ yoksa None)."""
+    import re
+    import urllib.request
+    try:
+        r = urllib.request.Request(GHOSTTY_KAYNAK, headers={"User-Agent": "Tinux"})
+        xml = urllib.request.urlopen(r, timeout=15).read().decode("utf-8", "replace")
+    except Exception:
+        return None
+    adaylar = [v for v in re.findall(r"<sparkle:shortVersionString>\s*([^<]+?)\s*</", xml)
+               if re.match(r"^\d+\.\d+\.\d+$", v)]
+    en = None
+    for v in adaylar:
+        if en is None or surum_kiyasla(v, en) > 0:
+            en = v
+    return en
+
+
+def surum(denetle=False):
+    """CLI protokolü, Tinux yapısı, Ghostty tabanı ve bilinen en son Ghostty sürümü."""
+    import plistlib
+    print(T("%s CLI · protocol %d", AD, PROTOKOL))
+    ikili = uygulama_ikilisi()
+    taban = None
+    if not ikili:
+        print(T("app: not found (%s)", UYGULAMA))
+    else:
+        kok = ikili[:ikili.find("/Contents/")]
+        try:
+            with open(os.path.join(kok, "Contents", "Info.plist"), "rb") as f:
+                pl = plistlib.load(f)
+        except Exception:
+            pl = {}
+        taban = pl.get("TinuxTabanSurum")
+        print(T("app: %s · version %s · build %s · commit %s", kok, pl.get("CFBundleShortVersionString", "?"),
+                pl.get("CFBundleVersion", "?"), pl.get("GhosttyCommit", "?")))
+        print(T("Ghostty base: %s", taban or "?"))
+        bid = pl.get("CFBundleIdentifier")
+    en_son, kaynak = None, ""
+    if denetle:
+        en_son, kaynak = ghostty_en_son(), T("checked now")
+        if en_son is None:
+            kaynak = T("could not check (network?)")
+    if en_son is None and ikili and bid:
+        try:
+            r = subprocess.run(["defaults", "read", bid, AD + ".ghosttyEnSon"], capture_output=True, text=True, timeout=5)
+            if r.returncode == 0 and r.stdout.strip():
+                en_son, kaynak = r.stdout.strip(), T("the app's last check")
+        except Exception:
+            pass
+    if en_son is None:
+        print(T("latest Ghostty: unknown%s (`%s version --check` asks)", (" · " + kaynak) if kaynak else "", AD))
+    else:
+        durum = ""
+        if taban:
+            durum = T(" · up to date") if surum_kiyasla(en_son, taban) <= 0 else T(" · NEW VERSION AVAILABLE (TINUX.md: Taking a new Ghostty release)")
+        print(T("latest Ghostty: %s (%s)%s", en_son, kaynak, durum))
+
+
+# ---------- phone pairing (iPhone app) ----------
+#
+# The Tinux iPhone app connects with its own Ed25519 key over ssh. These commands add/list/remove
+# that key in ~/.ssh/authorized_keys as one commented line, written with `restrict,pty`: no
+# forwarding (port, agent, X11), a terminal is allowed; the phone only runs commands and a PTY.
+# Only lines whose comment starts with "tinux-telefon" are touched; the rest of the file is kept
+# byte for byte, written atomically, mode kept. Protocol: tinux/docs/pairing.md.
+# For tests: TINUX_AUTHORIZED_KEYS=<file>, TINUX_SSHD_PUB_DIR=<folder with ssh_host_*_key.pub>.
+
+TELEFON_IZI = "tinux-telefon"
+TELEFON_TURLERI = ("ssh-ed25519", "ecdsa-sha2-nistp256", "sk-ssh-ed25519@openssh.com")
+
+TELEFON_YARDIM_EN = """usage: {ad} phone add '<public key>' [--name <name>] [--json]
+       {ad} phone list [--json]
+       {ad} phone remove <name|fingerprint|number> [--json]
+       {ad} phone info [--json]      addresses and host key fingerprints for the pairing QR
+
+Adds the public key shown by the Tinux iPhone app (ssh-ed25519 AAAA… tinux-ios@iPhone) to this
+machine's ~/.ssh/authorized_keys. The line is written with "restrict,pty" (no forwarding).
+Easier: Tinux Settings → Phones → Pair a phone (QR code).
+"""
+
+TELEFON_YARDIM_TR = """kullanım: {ad} phone add '<açık anahtar>' [--name <ad>] [--json]
+       {ad} phone list [--json]
+       {ad} phone remove <ad|parmak izi|numara> [--json]
+       {ad} phone info [--json]      eşleştirme QR'ı için adresler ve sunucu anahtarı parmak izleri
+
+Tinux iPhone uygulamasının gösterdiği açık anahtarı (ssh-ed25519 AAAA… tinux-ios@iPhone) bu
+makinenin ~/.ssh/authorized_keys dosyasına ekler. Satır "restrict,pty" ile yazılır (yönlendirme yok).
+Daha kolayı: Tinux Ayarlar → Telefonlar → Telefon bağla (QR kodu).
+"""
+
+def ak_yolu():
+    return os.environ.get("TINUX_AUTHORIZED_KEYS") or os.path.join(os.path.expanduser("~"), ".ssh", "authorized_keys")
+
+
+def ak_oku(yol):
+    try:
+        with open(yol, "rb") as f:
+            return f.read().decode("utf-8", "surrogateescape").splitlines(True)
+    except FileNotFoundError:
+        return []
+
+
+def ak_yaz(yol, satirlar):
+    klasor = os.path.dirname(yol) or "."
+    if not os.path.isdir(klasor):
+        os.makedirs(klasor, mode=0o700)
+    kip = 0o600
+    try:
+        kip = stat.S_IMODE(os.stat(yol).st_mode)
+    except FileNotFoundError:
+        pass
+    gecici = os.path.join(klasor, ".%s.tinux.%d" % (os.path.basename(yol), os.getpid()))
+    fd = os.open(gecici, os.O_WRONLY | os.O_CREAT | os.O_EXCL, kip)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write("".join(satirlar).encode("utf-8", "surrogateescape"))
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(gecici, kip)
+        os.replace(gecici, yol)
+    except BaseException:
+        try:
+            os.unlink(gecici)
+        except OSError:
+            pass
+        raise
+
+
+def anahtar_parcala(satir):
+    """authorized_keys satırından (tür, gövde, açıklama); seçenek önekini atlar."""
+    p = satir.strip().split()
+    for i, x in enumerate(p):
+        if x in TELEFON_TURLERI or x.startswith("ssh-") or x.startswith("ecdsa-") or x.startswith("sk-"):
+            if i + 1 < len(p):
+                return x, p[i + 1], " ".join(p[i + 2:])
+    return None
+
+
+def parmak_izi(tur, govde):
+    import hashlib
+    try:
+        ham = base64.b64decode(govde, validate=True)
+    except Exception:
+        return None
+    return "SHA256:" + base64.b64encode(hashlib.sha256(ham).digest()).decode().rstrip("=")
+
+
+def anahtar_dogrula(tur, govde):
+    """Gövdenin içindeki tür adı dıştakiyle aynı mı (bozuk/yanlış yapıştırmayı yakalar)."""
+    try:
+        ham = base64.b64decode(govde, validate=True)
+        n = int.from_bytes(ham[:4], "big")
+        return ham[4:4 + n].decode() == tur and len(ham) > 4 + n
+    except Exception:
+        return False
+
+
+def telefon_satirlari(satirlar):
+    """(numara, satır dizini, ad, tarih, tür, gövde) — yalnız bu komutun yazdıkları."""
+    sonuc = []
+    for i, s in enumerate(satirlar):
+        if s.lstrip().startswith("#"):
+            continue
+        a = anahtar_parcala(s)
+        if not a or not a[2].startswith(TELEFON_IZI + " "):
+            continue
+        parca = a[2].split(" ")
+        ad = parca[1] if len(parca) > 1 else "?"
+        tarih = parca[2] if len(parca) > 2 else ""
+        sonuc.append((len(sonuc) + 1, i, ad, tarih, a[0], a[1]))
+    return sonuc
+
+
+def sunucu_anahtarlari():
+    """[(type, fingerprint)] of this machine's sshd host keys (public files are world-readable)."""
+    out = []
+    kl = os.environ.get("TINUX_SSHD_PUB_DIR") or "/etc/ssh"
+    for t in ("ed25519", "ecdsa", "rsa"):
+        yol = os.path.join(kl, "ssh_host_%s_key.pub" % t)
+        try:
+            with open(yol) as f:
+                p = f.read().split()
+            iz = parmak_izi(p[0], p[1])
+            if iz:
+                out.append((p[0], iz))
+        except Exception:
+            pass
+    return out
+
+
+def sunucu_izleri():
+    return ["  %s  %s" % (iz, t) for t, iz in sunucu_anahtarlari()]
+
+
+def _komut(args, zaman=3):
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=zaman)
+        return r.stdout if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def adresler():
+    """Address candidates for the phone, most local first: Bonjour name, private LAN IPv4,
+    Tailscale (100.64.0.0/10) IPs and MagicDNS name."""
+    import ipaddress
+    out = []
+    if sys.platform == "darwin":
+        yerel = _komut(["/usr/sbin/scutil", "--get", "LocalHostName"]).strip()
+        if yerel:
+            out.append(yerel + ".local")
+        metin = _komut(["/sbin/ifconfig"])
+        ipler = [m.split()[1] for m in metin.splitlines() if m.strip().startswith("inet ")]
+    else:
+        h = socket.gethostname().split(".")[0]
+        if h:
+            out.append(h + ".local")
+        metin = _komut(["ip", "-o", "-4", "addr", "show"]) or _komut(["hostname", "-I"])
+        ipler = []
+        for satir in metin.splitlines():
+            for p in satir.replace("/", " ").split():
+                ipler.append(p)
+    lan, ts = [], []
+    cgnat = ipaddress.ip_network("100.64.0.0/10")
+    for x in ipler:
+        try:
+            ip = ipaddress.ip_address(x)
+        except ValueError:
+            continue
+        if ip.version != 4 or ip.is_loopback or ip.is_link_local:
+            continue
+        if ip in cgnat:
+            ts.append(x)
+        elif ip.is_private:
+            lan.append(x)
+    out += lan + ts
+    for yol in ("/Applications/Tailscale.app/Contents/MacOS/Tailscale", "/usr/local/bin/tailscale",
+                "/opt/homebrew/bin/tailscale", "/usr/bin/tailscale"):
+        if os.access(yol, os.X_OK):
+            try:
+                d = json.loads(_komut([yol, "status", "--json"], zaman=4) or "{}")
+                ad = ((d.get("Self") or {}).get("DNSName") or "").rstrip(".")
+                if ad:
+                    out.append(ad)
+            except Exception:
+                pass
+            break
+    tekil = []
+    for x in out:
+        if x not in tekil:
+            tekil.append(x)
+    return tekil
+
+
+def telefon_bilgi():
+    import pwd
+    try:
+        kullanici = pwd.getpwuid(os.getuid()).pw_name
+    except Exception:
+        kullanici = os.environ.get("USER", "")
+    return {"name": bu_makine_adi(), "user": kullanici, "addresses": adresler(),
+            "hostKeys": [{"type": t, "fingerprint": iz} for t, iz in sunucu_anahtarlari()],
+            "os": sys.platform}
+
+
+def telefon(argv):
+    poz, op = [], {}
+    i = 0
+    while i < len(argv):
+        if argv[i] in ("--name", "--ad") and i + 1 < len(argv):
+            op["ad"] = argv[i + 1]
+            i += 2
+            continue
+        if argv[i] in ("-h", "--help", "help"):
+            op["help"] = True
+        elif argv[i] == "--json":
+            op["json"] = True
+        else:
+            poz.append(argv[i])
+        i += 1
+    if not poz or op.get("help"):
+        print((TELEFON_YARDIM_TR if DIL == "tr" else TELEFON_YARDIM_EN).format(ad=AD))
+        return
+    js = op.get("json")
+
+    def cikis(d, metin):
+        if js:
+            print(json.dumps(d, ensure_ascii=False))
+        elif metin:
+            print(metin)
+
+    def jhata(m):
+        if js:
+            print(json.dumps({"ok": False, "error": m}, ensure_ascii=False))
+            sys.exit(1)
+        hata(m)
+
+    alt, args = poz[0], poz[1:]
+    if alt in ("info", "bilgi"):
+        b = telefon_bilgi()
+        cikis(dict(b, ok=True), "%s\n%s\n%s" % (
+            T("machine: %s · user: %s", b["name"], b["user"]),
+            T("addresses: %s", ", ".join(b["addresses"]) or "-"),
+            "\n".join(sunucu_izleri()) or T("no readable host keys")))
+        return
+    yol = ak_yolu()
+    satirlar = ak_oku(yol)
+    kayitlar = telefon_satirlari(satirlar)
+
+    if alt in ("liste", "list", "ls"):
+        if js:
+            print(json.dumps({"ok": True, "phones": [{"n": n, "name": ad, "date": tarih, "type": tur,
+                                                      "fingerprint": parmak_izi(tur, govde)}
+                                                     for n, _, ad, tarih, tur, govde in kayitlar]}))
+            return
+        if not kayitlar:
+            print(T("no paired phones (%s)", yol))
+            return
+        for n, _, ad, tarih, tur, govde in kayitlar:
+            print("%d  %-18s %-10s %s  %s" % (n, ad, tarih, parmak_izi(tur, govde), tur))
+        return
+
+    if alt in ("ekle", "add"):
+        metin = " ".join(args).strip()
+        if not metin:
+            jhata(T("no public key given: %s phone add 'ssh-ed25519 AAAA… tinux-ios@iPhone'", AD))
+        a = anahtar_parcala(metin)
+        if not a or a[0] not in TELEFON_TURLERI:
+            jhata(T("public key not recognised (expected: %s …)", " | ".join(TELEFON_TURLERI)))
+        tur, govde, aciklama = a
+        if not anahtar_dogrula(tur, govde):
+            jhata(T("public key is damaged (its base64 body does not match its type); copy it from the app again"))
+        ad = op.get("ad") or (aciklama.split("@", 1)[1] if "@" in aciklama else "") or "phone"
+        ad = "".join(ch if (ch.isalnum() or ch in "-_.") else "-" for ch in ad)[:40] or "phone"
+        iz = parmak_izi(tur, govde)
+        for s_ in satirlar:
+            b = anahtar_parcala(s_) if not s_.lstrip().startswith("#") else None
+            if b and b[1] == govde:
+                cikis({"ok": True, "added": False, "already": True, "fingerprint": iz},
+                      T("already added: %s (%s)", iz, yol))
+                return
+        if ad in [k[2] for k in kayitlar]:
+            j = 2
+            while "%s-%d" % (ad, j) in [k[2] for k in kayitlar]:
+                j += 1
+            ad = "%s-%d" % (ad, j)
+        tarih = time.strftime("%Y-%m-%d")
+        yeni = "restrict,pty %s %s %s %s %s\n" % (tur, govde, TELEFON_IZI, ad, tarih)
+        if satirlar and not satirlar[-1].endswith("\n"):
+            satirlar[-1] += "\n"
+        ak_yaz(yol, satirlar + [yeni])
+        izler = sunucu_izleri()
+        cikis({"ok": True, "added": True, "name": ad, "fingerprint": iz},
+              T("added: %s  %s  (%s)", ad, iz, yol) + (
+                  ("\n" + T("On first connect the app checks this machine's host key; the fingerprint must be one of:")
+                   + "\n" + "\n".join(izler)) if izler else ""))
+        return
+
+    if alt in ("sil", "rm", "remove"):
+        if len(args) != 1:
+            jhata(T("say what to remove: a name, a fingerprint or the number from `list`"))
+        q = args[0]
+        hedef = [k for k in kayitlar if q in (str(k[0]), k[2], parmak_izi(k[4], k[5]))]
+        if not hedef:
+            jhata(T("no matching phone: %s (%s phone list)", q, AD))
+        if len(hedef) > 1:
+            jhata(T("several matches; remove by number"))
+        n, i, ad, _, tur, govde = hedef[0]
+        ak_yaz(yol, satirlar[:i] + satirlar[i + 1:])
+        cikis({"ok": True, "removed": ad, "fingerprint": parmak_izi(tur, govde)},
+              T("removed: %s  %s", ad, parmak_izi(tur, govde)))
+        return
+
+    jhata(T("unknown: phone %s (add | list | remove | info)", alt))
+
+
+# ---------- agent skill ----------
+
+def beceri_kaynagi():
+    """SKILL.md next to this script: in the app bundle (Contents/Resources/skill) or the repo (tinux/skill)."""
+    burasi = os.path.dirname(os.path.realpath(os.path.abspath(sys.argv[0])))
+    for aday in (os.path.join(burasi, "..", "skill"), os.path.join(burasi, "..", "..", "skill")):
+        if os.path.isfile(os.path.join(aday, "SKILL.md")):
+            return os.path.realpath(aday)
+    return None
+
+
+# Agent tools and their user skill folders. A tool whose folder doesn't exist is skipped (not
+# created): then that tool isn't installed. Claude Code is the exception: it doesn't create
+# ~/.claude/skills itself, so the folder is created when ~/.claude exists.
+AJAN_ARACLARI = (
+    ("Claude Code", "~/.claude/skills", "~/.claude"),
+    ("Gemini CLI / Antigravity", "~/.gemini/skills", None),
+    ("agents (shared ~/.agents)", "~/.agents/skills", None),
+    ("Codex", "~/.codex/skills", None),
+)
+
+
+def beceri_hedefleri():
+    """[(tool, skill folder, usable)]; TINUX_SKILLS_DIR replaces the list (tests, custom setups)."""
+    ozel = os.environ.get("TINUX_SKILLS_DIR")
+    if ozel:
+        return [("custom", os.path.expanduser(ozel), True)]
+    l = []
+    for arac, kok, ev in AJAN_ARACLARI:
+        kok = os.path.expanduser(kok)
+        l.append((arac, kok, os.path.isdir(kok) or (ev is not None and os.path.isdir(os.path.expanduser(ev)))))
+    return l
+
+
+def bizim_beceri_mi(yol):
+    try:
+        with open(os.path.join(yol, "SKILL.md")) as f:
+            return ("name: %s-browser" % AD) in f.read(400)
+    except OSError:
+        return False
+
+
+def beceri(argv):
+    alt = argv[0] if argv else "help"
+    evet = "--yes" in argv or "-y" in argv
+    ad = AD + "-browser"
+    hedefler = beceri_hedefleri()
+    if alt in ("list", "--list", "status", "path"):
+        if "--json" in argv:
+            print(json.dumps({"tools": [{"tool": a, "path": os.path.join(k, ad), "available": v,
+                                         "installed": os.path.isfile(os.path.join(k, ad, "SKILL.md"))}
+                                        for a, k, v in hedefler]}))
+            return
+        for arac, kok, var in hedefler:
+            yol = os.path.join(kok, ad)
+            if os.path.isfile(os.path.join(yol, "SKILL.md")):
+                durum = T("installed") + (" (" + T("link") + ")" if os.path.islink(yol) else "")
+            elif var:
+                durum = T("not installed")
+            else:
+                durum = T("tool not found, skipped")
+            print("%-28s %s  %s" % (arac, yol, durum))
+        return
+    if alt not in ("install", "uninstall"):
+        print(T("usage: %s skill install [--yes] | uninstall [--yes] | list", AD))
+        return
+    if alt == "install":
+        kaynak = beceri_kaynagi()
+        if not kaynak:
+            hata(T("SKILL.md not found next to the CLI (app bundle or repo)"))
+        with open(os.path.join(kaynak, "SKILL.md")) as f:
+            icerik = f.read().replace("{{CLI}}", AD)
+        secilen = [(a, k) for a, k, v in hedefler if v]
+        if not secilen:
+            hata(T("no agent tool found (looked for %s)", ", ".join(k for _, k, _ in hedefler)))
+        soru = T("Install the Tinux browser skill to:\n%s\nContinue? [y/N] ",
+                 "\n".join("  %s  (%s)" % (os.path.join(k, ad), a) for a, k in secilen))
+    else:
+        secilen = [(a, k) for a, k, _ in hedefler
+                   if os.path.islink(os.path.join(k, ad)) or bizim_beceri_mi(os.path.join(k, ad))]
+        if not secilen:
+            print(T("not installed anywhere"))
+            return
+        soru = T("Remove the Tinux browser skill from:\n%s\nContinue? [y/N] ",
+                 "\n".join("  %s  (%s)" % (os.path.join(k, ad), a) for a, k in secilen))
+    if not evet:
+        if not sys.stdin.isatty():
+            hata(T("add --yes to run without a prompt"))
+        sys.stdout.write(soru)
+        sys.stdout.flush()
+        if sys.stdin.readline().strip().lower() not in ("y", "yes", "e", "evet"):
+            print(T("cancelled"))
+            return
+    for arac, kok in secilen:
+        hedef = os.path.join(kok, ad)
+        if alt == "uninstall":
+            if os.path.islink(hedef):
+                os.unlink(hedef)
+            else:
+                os.remove(os.path.join(hedef, "SKILL.md"))
+                try:
+                    os.rmdir(hedef)
+                except OSError:
+                    pass
+            print(T("removed: %s (%s)", hedef, arac))
+            continue
+        os.makedirs(hedef, exist_ok=True)
+        gecici = os.path.join(hedef, ".SKILL.md.%d" % os.getpid())
+        with open(gecici, "w") as f:
+            f.write(icerik)
+        os.replace(gecici, os.path.join(hedef, "SKILL.md"))
+        print(T("installed: %s (%s)", os.path.join(hedef, "SKILL.md"), arac))
+    atlanan = [a for a, _, v in hedefler if not v]
+    if alt == "install" and atlanan:
+        print(T("skipped (not found): %s", ", ".join(atlanan)))
+
+
+def main():
+    argv = sys.argv[1:]
+    if argv and argv[0] in ("telefon", "phone"):
+        telefon(argv[1:])
+        return
+    if argv and argv[0] in ("skill", "beceri"):
+        beceri(argv[1:])
+        return
+    if argv and argv[0] in ("browser", "tarayici", "tarayıcı", "b"):
+        argv = argv[1:]
+    elif argv and argv[0] in ("help", "-h", "--help"):
+        argv = ["help"]
+    elif argv and argv[0] in ("version", "--version"):
+        surum(denetle="--check" in argv)
+        return
+    elif argv:
+        hata(T("unknown command: %s (%s help)", argv[0], AD))
+    poz, op = ayristir(argv)
+    if not poz or poz[0] in ("help",) or op.get("help"):
+        print((YARDIM_TR if DIL == "tr" else YARDIM_EN).format(ad=AD, AD_UST=AD.upper()))
+        return
+    cmd, args = poz[0].lower(), poz[1:]
+    c = cagiran()
+
+    if cmd in ("status", "doctor"):
+        # Exit code: 0 a Tinux window answers, 2 only the backup browser, 3 none. With -q nothing is
+        # printed: agents check `tinux browser status -q` to know they run inside Tinux.
+        yol, d, _ = kesfet(c)
+        if "-q" in args or "--quiet" in args:
+            sys.exit(0 if yol else 2 if yedek_makinesi_mi() else 3)
+        _, _, rapor = kesfet(c, ayrintili=True)
+        yd = yedek_yokla(c) if yedek_makinesi_mi() else None
+        if yol:
+            print(T("target: %s window @ %s (%s) · %s",
+                AD.capitalize(), (d or {}).get("host", "?"),
+                T("this machine") if os.path.basename(yol).startswith("yerel-") else T("ssh bridge"),
+                T("your session is visible in that window") if (d or {}).get("visible") else T("your session is not visible in that window")))
+        elif yedek_makinesi_mi():
+            print(T("target: backup (invisible) browser @ %s · %s",
+                bu_makine_adi(),
+                T("running") if yd is not None else T("not running; starts with the first command")))
+        else:
+            print(T("target: none (no %s window connected; this machine is not a backup machine)", AD.capitalize()))
+        kod = 0 if yol else 2 if yedek_makinesi_mi() else 3
+        if not rapor:
+            print(T("no window sockets: %s", KLASOR))
+        for y, dd in rapor:
+            print("%s\n  %s" % (y, dd))
+        if yedek_makinesi_mi():
+            if yd is not None:
+                print("%s\n  %s" % (YEDEK, T("live · backup · %s tabs · sync: %s", yd.get("browsers", 0), yd.get("sync", "?"))))
+            else:
+                ikili = uygulama_ikilisi()
+                print("%s\n  %s · %s" % (YEDEK, T("not running"), T("binary: %s", ikili) if ikili else
+                                          T("%s not found: the backup can't start", UYGULAMA)))
+        sys.exit(kod)
+
+    yol = op.pop("socket", None)
+    tur, makine = "panel", None
+    if not yol:
+        yol, d, rapor = kesfet(c)
+        if yol:
+            makine = (d or {}).get("host")
+        elif yedek_makinesi_mi():
+            yol, d = yedek_hazirla(c)
+            if not yol:
+                hata(d)
+            tur, makine = "yedek", d.get("host")
+        else:
+            ek = ""
+            if rapor:
+                ek = "\n" + "\n".join("  %s: %s" % (os.path.basename(y), d) for y, d in rapor)
+            hata(T("no Tinux connected: no socket in %s answered.\n"
+                   "Tinux is not open on this machine and no Tinux on another Mac has an ssh bridge here "
+                   "(enable \"Let agents here use the browser\" for this machine in Tinux Settings → Machines).%s", KLASOR, ek))
+    elif os.path.abspath(yol) == YEDEK:
+        tur = "yedek"
+
+    json_cikti = bool(op.pop("json", False))
+    tab = op.pop("tab", None)
+    out = op.pop("out", None)
+    if cmd == "screenshot" and args and not out:
+        out = args[0]
+        args = args[1:]
+    if "load" in op and "load-state" not in op:
+        op["load-state"] = op.pop("load")
+    if cmd == "wait":
+        bekleme = float(op.get("timeout-ms") or op.get("timeout") or 10000) / 1000.0
+    else:
+        bekleme = float(op.get("timeout-ms") or op.get("timeout") or 30000) / 1000.0
+    istek = {"v": PROTOKOL, "cmd": cmd, "args": args, "opts": op, "caller": c}
+    if tab:
+        istek["tab"] = tab
+    try:
+        r = gonder(yol, istek, zaman=max(60.0, bekleme + 15))
+    except socket.timeout:
+        hata(T("Tinux did not answer in time"))
+    except (ConnectionRefusedError, FileNotFoundError):
+        hata(T("stale socket: %s (Tinux quit or the bridge dropped)", yol))
+    except Exception as e:
+        hata(str(e))
+
+    not_ = gecis_notu(c, tur, makine)
+    son_hedef_yaz(c, tur, makine, r.get("page") or None)
+    if not_:
+        sys.stderr.write(T("note: %s", not_) + "\n")
+        r["note"] = not_
+    if r.get("warning"):
+        sys.stderr.write(T("warning: %s", r["warning"]) + "\n")
+    if not r.get("ok"):
+        if json_cikti:
+            print(json.dumps(r, ensure_ascii=False))
+            sys.exit(1)
+        hata(r.get("error") or T("unknown error"))
+
+    if cmd == "screenshot":
+        png = base64.b64decode(r.pop("png", "") or "")
+        if not out:
+            out = os.path.join(os.environ.get("TMPDIR", "/tmp"), "%s-ekran-%d.png" % (AD, int(time.time() * 1000)))
+        out = os.path.abspath(os.path.expanduser(out))
+        d = os.path.dirname(out)
+        if d and not os.path.isdir(d):
+            os.makedirs(d, exist_ok=True)
+        with open(out, "wb") as f:
+            f.write(png)
+        r["path"] = out
+        r["text"] = "%s (%s)" % (out, r.get("text", ""))
+
+    if json_cikti:
+        print(json.dumps(r, ensure_ascii=False))
+    else:
+        t = r.get("text")
+        if t:
+            print(t)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)

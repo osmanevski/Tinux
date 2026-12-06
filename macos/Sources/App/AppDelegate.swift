@@ -232,6 +232,9 @@ class AppDelegate: NSObject,
         // Start our update checker.
         updateController.startUpdater()
 
+        // Tinux: kenar çubuğu menü öğesi ve ortak oturum modeli.
+        TinuxKenar.basla()
+
         // Register our service provider. This must happen after everything is initialized.
         NSApp.servicesProvider = ServiceProvider()
 
@@ -473,6 +476,9 @@ class AppDelegate: NSObject,
     }
 
     func application(_ sender: NSApplication, openFile filename: String) -> Bool {
+        // Tinux: a phone's pairing key (.tinuxkey, e.g. from AirDrop).
+        if TelefonEslestirme.dosyaAc(filename) { return true }
+
         // `-e` makes existing path arguments part of the child command, but
         // AppKit also reports those paths as documents to open. Only consume
         // matching command arguments so unrelated Finder or Dock requests work.

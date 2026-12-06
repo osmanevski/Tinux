@@ -128,6 +128,8 @@ extension Ghostty {
         }
 
         func openConfig() {
+            // Tinux: ⌘, / "Settings…" opens Tinux Settings; Ghostty's file only from its button there.
+            if MainActor.assumeIsolated({ TinuxAyarlarPenceresi.ghosttyAyariniYakala() }) { return }
             let str = configPath ?? Ghostty.AllocatedString(ghostty_config_open_path()).string
             guard !str.isEmpty else { return }
             let fileURL = URL(fileURLWithPath: str).absoluteString

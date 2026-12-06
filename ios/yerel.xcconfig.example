@@ -1,0 +1,20 @@
+// Tinux iOS — kişisel yapı ayarları. Bu dosyayı ios/yerel.xcconfig olarak kopyala (git dışı) ve doldur.
+// Tinux.xcconfig bunu kendiliğinden içerir; tools/*.sh betikleri de buradan okur (ortam değişkeni ezer).
+
+// Apple geliştirici takımı ve paket kimliği (cihaz/TestFlight için).
+// DEVELOPMENT_TEAM = ABCDE12345
+// PRODUCT_BUNDLE_IDENTIFIER = com.example.tinux.ios
+
+// TestFlight (tools/testflight/testflight.sh):
+// App Store Connect API anahtarı ortam dosyası (KEY_ID, ISSUER_ID, KEY_PATH).
+// TINUX_ASC_ENV = ~/.appstoreconnect/tinux.env
+// İmza anahtar zinciri ve parolasının dosyası (boşsa giriş anahtar zinciri, kilit açılmaz).
+// TINUX_IMZA_ZINCIRI = ~/Library/Keychains/signing.keychain-db
+// TINUX_IMZA_PAROLA = ~/.config/imza/parola
+
+// Telefona kurulum (tools/telefon-paketi.sh, tools/telefona-kur.sh): paketin yapıldığı makinenin
+// ssh adı (kurulum yapılan Mac'ten erişilen).
+// TINUX_PAKET_SSH = build-mac
+
+// Eşleştirme öncesi sürümü kullanmış bir telefon için geçiş varsayılanları (bkz. Tinux.xcconfig).
+// TINUX_GECIS_VARSAYILAN = alice Studio.local studio 22

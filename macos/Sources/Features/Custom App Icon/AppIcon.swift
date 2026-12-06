@@ -89,6 +89,10 @@ enum AppIcon: Equatable, Codable, Sendable {
 /// Making sure that `NSWorkspace.shared.setIcon` executes on only one thread at a time
 actor AppIconUpdater {
     func update(icon: AppIcon?) {
+        // Tinux: simge paketteki Tinux.icns'tir ve değişmez. `macos-icon` ayarı (Ghostty ile ortak
+        // ~/.config/ghostty/config) Ghostty simgesini geri getirmesin; Ghostty'nin tercihlerine ve
+        // Dock eklentisi bildirimine de dokunulmaz (setIcon imzalı pakete Icon\r da yazardı).
+        if Bundle.main.bundleIdentifier != "com.mitchellh.ghostty" { return }
         UserDefaults.ghostty.appIcon = icon
         // Notify DockTilePlugin to update dock icon
         DistributedNotificationCenter.default()
