@@ -58,6 +58,9 @@ targets:
     settings:
       base:
         PRODUCT_NAME: Tinux
+        # Yalnız iPhone. Proje düzeyindeki değer yetmiyor: xcodegen uygulama hedefine "1,2" ön ayarı
+        # koyar; iPad'li yapıda App Store Connect dört yönü ister (90474).
+        TARGETED_DEVICE_FAMILY: "1"
         # TINUX_KOK: Tinux.xcconfig'te boş; ayrı yerde üretilen tailnet'li projede ios/'a göreli önek.
         INFOPLIST_FILE: $(TINUX_KOK)Tinux/Info.plist
         CODE_SIGN_ENTITLEMENTS: $(TINUX_KOK)Tinux/Tinux.entitlements
@@ -87,3 +90,4 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.tinux.ios.tests
         GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"

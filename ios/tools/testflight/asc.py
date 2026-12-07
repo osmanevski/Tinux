@@ -2,14 +2,19 @@
 """Tinux iOS — App Store Connect API yardımcısı (yalnız standart kitaplık + openssl).
 testflight.sh çağırır.
 
-  asc.py bundle <bundle_id> <ad>          paket kimliğini bul; yoksa oluştur (iOS, ek yetenek yok)
-  asc.py uygulama <bundle_id>             uygulama kaydı var mı (VAR / YOK); kaydı API açamaz, App Store Connect'te açılır
-  asc.py profil <bundle_id> <dağıtım SHA-1> <çıkış.mobileprovision> <profil adı>
+  asc.py bundle <bundle_id>               paket kimliği kayıtlı mı (VAR / YOK)
+  asc.py uygulama <bundle_id>             uygulama kaydı var mı (VAR / YOK)
+  asc.py profil <bundle_id> <dağıtım SHA-1> <çıkış.mobileprovision>
+                                          o sertifikayı içeren etkin App Store profilini indir (yoksa çıkış 3)
+  asc.py sonyapi <bundle_id>              yüklenmiş en büyük yapı numarası (yoksa 0)
   asc.py durum <bundle_id> <sürüm> <yapı>     yapının işlenme durumu (YOK / PROCESSING / VALID / …)
   asc.py gruplar <bundle_id>              dahili test grupları (ad, dahili mi, tüm yapılara otomatik erişim)
   asc.py grubaekle <bundle_id> <sürüm> <yapı> <grup adı>   yapıyı dahili gruba ekle
 
 
+
+Yalnız okur (+ yapıyı test grubuna ekler): paket kimliği, sertifika, profil, uygulama kaydı
+OLUŞTURMAZ; bunlar geliştiricinin elle adımı (developer.apple.com / App Store Connect).
 
 Kimlik ortamdan: KEY_ID, ISSUER_ID, KEY_PATH (TINUX_ASC_ENV dosyasından, bkz. testflight.sh). Değerler hiçbir yere yazılmaz.
 """
@@ -70,13 +75,8 @@ def bundle_kaynagi(bid: str) -> str:
     return k
 
 
-def bundle(bid: str, ad: str):
-    if bundle_bul(bid):
-        print("bundle: var olan")
-        return
-    istek("/bundleIds", "POST", {"data": {"type": "bundleIds",
-          "attributes": {"identifier": bid, "name": ad, "platform": "IOS"}}})
-    print("bundle: yeni oluşturuldu")
+def bundle(bid: str):
+    print("VAR" if bundle_bul(bid) else "YOK")
 
 
 def app_bul(bid: str):
@@ -89,7 +89,7 @@ def uygulama(bid: str):
     print(f"VAR {a['attributes']['name']}" if a else "YOK")
 
 
-def profil(bid: str, sha1: str, cikis: str, ad: str):
+def profil(bid: str, sha1: str, cikis: str):
     sha1 = sha1.replace(":", "").upper()
     sert = None
     for c in istek("/certificates", sorgu={"limit": 200})["data"]:
@@ -97,7 +97,8 @@ def profil(bid: str, sha1: str, cikis: str, ad: str):
         if icerik and hashlib.sha1(base64.b64decode(icerik)).hexdigest().upper() == sha1:
             sert = c
     if not sert:
-        sys.exit("Dağıtım sertifikası Apple hesabında bulunamadı. Yeni sertifika ÜRETİLMEZ.")
+        print("Dağıtım sertifikası Apple hesabında bulunamadı (yeni sertifika üretilmez).", file=sys.stderr)
+        sys.exit(3)
     bkid = bundle_kaynagi(bid)
     y = istek("/profiles", sorgu={"filter[profileType]": "IOS_APP_STORE", "filter[profileState]": "ACTIVE",
                                  "include": "bundleId,certificates", "limit": 200})
@@ -109,12 +110,19 @@ def profil(bid: str, sha1: str, cikis: str, ad: str):
             open(cikis, "wb").write(base64.b64decode(a["profileContent"]))
             print(f"profil (var olan): {a['name']}", file=sys.stderr)
             return
-    y = istek("/profiles", "POST", {"data": {"type": "profiles", "attributes": {"name": ad, "profileType": "IOS_APP_STORE"},
-              "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bkid}},
-                                "certificates": {"data": [{"type": "certificates", "id": sert["id"]}]}}}})
-    a = y["data"]["attributes"]
-    open(cikis, "wb").write(base64.b64decode(a["profileContent"]))
-    print(f"profil (yeni oluşturuldu): {a['name']}", file=sys.stderr)
+    print(f"etkin App Store profili yok ({bid} + bu dağıtım sertifikası); profil oluşturulmaz.", file=sys.stderr)
+    sys.exit(3)
+
+
+def sonyapi(bid: str):
+    app = app_bul(bid)
+    if not app:
+        sys.exit(f"Uygulama App Store Connect'te yok: {bid}")
+    en = 0
+    for b in istek("/builds", sorgu={"filter[app]": app["id"], "limit": 200, "fields[builds]": "version"})["data"]:
+        try: en = max(en, int(b["attributes"]["version"].split(".")[0]))
+        except (ValueError, KeyError): pass
+    print(en)
 
 
 def yapi_bul(bid: str, surum: str, yapi: str):
@@ -161,7 +169,8 @@ def grubaekle(bid: str, surum: str, yapi: str, grup: str):
 
 if __name__ == "__main__":
     k = sys.argv[1:]
-    komutlar = {("bundle", 3): bundle, ("uygulama", 2): uygulama, ("profil", 5): profil, ("durum", 4): durum,
+    komutlar = {("bundle", 2): bundle, ("uygulama", 2): uygulama, ("profil", 4): profil, ("durum", 4): durum,
+                ("sonyapi", 2): sonyapi,
                 ("gruplar", 2): gruplar, ("grubaekle", 5): grubaekle}
     f = komutlar.get((k[0] if k else "", len(k)))
     if not f:

@@ -8,9 +8,9 @@
 // TestFlight (tools/testflight/testflight.sh):
 // App Store Connect API anahtarı ortam dosyası (KEY_ID, ISSUER_ID, KEY_PATH).
 // TINUX_ASC_ENV = ~/.appstoreconnect/tinux.env
-// İmza anahtar zinciri ve parolasının dosyası (boşsa giriş anahtar zinciri, kilit açılmaz).
+// Dağıtım sertifikasının anahtar zinciri (boşsa varsayılan arama listesi). Betik kilidi açmaz:
+// ssh'ta kilitliyse Mac'in kendi terminalinden çalıştır.
 // TINUX_IMZA_ZINCIRI = ~/Library/Keychains/signing.keychain-db
-// TINUX_IMZA_PAROLA = ~/.config/imza/parola
 
 // Telefona kurulum (tools/telefon-paketi.sh, tools/telefona-kur.sh): paketin yapıldığı makinenin
 // ssh adı (kurulum yapılan Mac'ten erişilen).
