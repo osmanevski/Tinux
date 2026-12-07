@@ -202,5 +202,5 @@ Geliştirici notları: [TINUX.md](TINUX.md). Ayar başvurusu:
 
 ## Lisans
 
-MIT. Ghostty'nin telif ve lisans metni korunur; Tinux'un eklemeleri de MIT'dir. Bkz.
-[LICENSE](LICENSE).
+MIT. Ghostty'nin telif ve lisans metni [LICENSE](LICENSE) dosyasında olduğu gibi korunur;
+Tinux'un eklemeleri de MIT'dir: [LICENSE.tinux](LICENSE.tinux).

@@ -203,5 +203,5 @@ Developer notes (Turkish): [TINUX.md](TINUX.md). Config reference:
 
 ## Licence
 
-MIT. Ghostty's copyright and licence are kept; Tinux's additions are MIT as well. See
-[LICENSE](LICENSE).
+MIT. Ghostty's copyright and licence are kept unchanged in [LICENSE](LICENSE); Tinux's
+additions are MIT as well, in [LICENSE.tinux](LICENSE.tinux).

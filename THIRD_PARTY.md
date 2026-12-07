@@ -1,6 +1,6 @@
 # Third-party software
 
-Tinux's own code is MIT (see [LICENSE](LICENSE)). It builds on and ships the following.
+Tinux's own code is MIT (see [LICENSE.tinux](LICENSE.tinux)). It builds on and ships the following.
 
 ## Mac app
 
