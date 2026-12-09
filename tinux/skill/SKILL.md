@@ -40,6 +40,11 @@ Rules:
 - `--json` gives machine output; `screenshot --out path.png` writes the image on your machine.
 - `console` and `errors` show the page's console and errors; look there first when something breaks.
 - `eval <js>` runs JS in the page with the page's rights. Be careful on signed-in sites.
+- The panel has page tabs (`t1`, `t2` …), and each window can have its own panel. Commands go to the
+  active tab of the panel in the window where your session is shown. `{{CLI}} browser tab` lists
+  tabs, `tab new <url>` opens one next to the user's (it becomes the visible tab), `tab close` closes
+  yours. To work in a page without changing what the user is looking at, pass `--tab t2` on each
+  command: a background tab is driven without being shown.
 
 ## Remote sessions (ssh/tmux)
 
@@ -51,8 +56,6 @@ user's Mac. Tinux sets up the connection (an ssh reverse socket); you do nothing
   the user for a port forward.
 - "no Tinux connected": the user's Tinux is closed or the bridge dropped. `{{CLI}} browser status`
   lists the sockets. Tell the user; don't try to open ssh connections yourself.
-- There can be several browsers (`{{CLI}} browser tab`); the default is the one in the window where
-  your session is shown. Pick another with `--tab t2`.
 
 ## Backup browser
 

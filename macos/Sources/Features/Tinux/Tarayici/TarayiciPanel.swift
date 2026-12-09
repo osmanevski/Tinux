@@ -1,5 +1,6 @@
 // Tinux tarayıcısı: pencerenin (Ghostty'de her sekme ayrı bir NSWindow) terminal alanının
-// sağındaki yeniden boyutlanabilir panel. Gerçek WKWebView, kalıcı veri deposu.
+// sağındaki yeniden boyutlanabilir panel. Üstte sayfa sekmeleri şeridi; her sekme gerçek bir
+// WKWebView (TarayiciSekme.swift), hepsi aynı kalıcı veri deposunda.
 //
 // Neden bölme değil panel: Ghostty'nin bölme ağacı (`SplitTree<Ghostty.SurfaceView>`) ve onu
 // kullanan her yer (odak, kapatma, yeniden boyutlama, sürükle-bırak, durum geri yükleme)
@@ -18,19 +19,23 @@ struct TarayiciKayit {
 
 @MainActor
 final class TarayiciPanel: NSView {
+    /// Panelin sırası (yalnız iç düzen; ajanlar sekmeleri `t1`, `t2` … ile seçer).
     let no: Int
-    var ad: String { "t\(no)" }
-    /// İsteğe bağlı etiket (`tab new --label docs`).
-    var etiket: String?
     weak var konteyner: TerminalViewContainer?
 
-    private(set) var web: WKWebView?
+    /// Sayfa sekmeleri, şeritteki sırayla. Panel gösterilince en az bir tane vardır.
+    private(set) var sekmeler: [TarayiciSekme] = []
+    private(set) var aktif: TarayiciSekme?
+    /// Etkin sekmenin web görünümü.
+    var web: TarayiciWeb? { aktif?.web }
     private let ust = NSView()
-    private let baslik = NSTextField(labelWithString: "")
-    private let kimlik = NSTextField(labelWithString: "")
+    private let serit = TarayiciSekmeSeridi()
+    private let arti = TarayiciPanel.dugme("plus", String(localized: "New Tab"))
     private let adres = NSTextField()
     /// Yalnız doğrulama kancası (TinuxDeneme) için.
     var denemeAdres: NSTextField { adres }
+    var denemeSerit: TarayiciSekmeSeridi { serit }
+    var denemeArti: NSButton { arti }
     private let adresKutu = NSView()
     private let geri = TarayiciPanel.dugme("chevron.left", String(localized: "Back"))
     private let ileri = TarayiciPanel.dugme("chevron.right", String(localized: "Forward"))
@@ -46,24 +51,16 @@ final class TarayiciPanel: NSView {
     private let ilerleme = NSView()
     private let ayirici = TarayiciAyirici()
     private let bos = NSTextField(labelWithString: "")
+    /// Boş sekmede (adres yok) web görünümünün önündeki zemin ve ipucu; web görünümleri hep altında.
+    private let bosZemin = NSView()
     private var ilerlemeGenislik: NSLayoutConstraint!
     private var genislikKisiti: NSLayoutConstraint!
-    private var gozlemler: [NSKeyValueObservation] = []
 
     /// Aç/kapa değişince (kenar çubuğundaki düğme dinler); nesne: pencere.
     static let durumDegisti = Notification.Name("TinuxTarayiciDurumDegisti")
     private(set) var acik = false {
         didSet { if acik != oldValue { NotificationCenter.default.post(name: Self.durumDegisti, object: window) } }
     }
-    var konsol: [TarayiciKayit] = []
-    var hatalar: [TarayiciKayit] = []
-    /// Sayfadaki süren fetch/XHR sayısı ve son değişim (networkidle için).
-    var agSuren = 0
-    var agSonDegisim = Date()
-    /// Son gezinmenin bitişi ya da hatası (open/navigate beklemesi için).
-    var yuklemeNo = 0
-    var sonYuklemeHatasi: String?
-    var sonKullanim = Date()
 
     static let minGenislik: CGFloat = 320
 
@@ -168,7 +165,7 @@ final class TarayiciPanel: NSView {
     /// Paneli göster. `odakla`: kullanıcı açtıysa adres çubuğu odak alır; ajan açtıysa odak
     /// terminalde kalır (kullanıcı yazarken klavye çalınmaz).
     func goster(odakla: Bool) {
-        webHazirla()
+        if sekmeler.isEmpty { sekmeEkle(arkada: false) }
         if bassiz { acik = true; return }
         cerceveyiIzle()
         let g = sinirla(Self.kayitliGenislik)
@@ -177,14 +174,14 @@ final class TarayiciPanel: NSView {
         genislikKisiti.constant = g
         konteyner?.layoutSubtreeIfNeeded()
         if odakla, let w = window {
-            if web?.url == nil { w.makeFirstResponder(adres) } else { (web as? TarayiciWeb)?.odakVer() }
+            if web?.url == nil { w.makeFirstResponder(adres) } else { web?.odakVer() }
         }
-        if web?.url == nil { bos.isHidden = false }
+        guncelle()
     }
 
-    func gizle() {
+    func gizle(odakPaneldeydi: Bool? = nil) {
         if bassiz { acik = false; return }
-        let odakBizde = window.map { w in (w.firstResponder as? NSView).map { $0.isDescendant(of: self) } ?? false } ?? false
+        let odakBizde = odakPaneldeydi ?? self.odakBizde
         acik = false
         genislikKisiti.constant = 0
         isHidden = true
@@ -194,14 +191,123 @@ final class TarayiciPanel: NSView {
         }
     }
 
-    /// Paneli ve web görünümünü tamamen kaldır (`tab close`).
+    /// Paneli ve bütün sekmelerini tamamen kaldır (başsız yedekte `tab close`).
     func yokEt() {
         gizle()
-        web?.stopLoading()
-        gozlemler.removeAll()
-        web?.configuration.userContentController.removeAllScriptMessageHandlers()
-        web?.removeFromSuperview()
-        web = nil
+        for s in sekmeler { s.kapat() }
+        sekmeler.removeAll()
+        aktif = nil
+    }
+
+    // MARK: sekmeler
+
+    /// Yeni sayfa sekmesi. `arkada`: etkin sekme değişmez (⌘-tık); `yanina`: o sekmenin sağına
+    /// (açılır pencere, ⌘-tık), yoksa sona. `yapilandirma`: WebKit'in açılır pencere yapılandırması.
+    @discardableResult
+    func sekmeEkle(yapilandirma: WKWebViewConfiguration? = nil, arkada: Bool, yanina: TarayiciSekme? = nil) -> TarayiciSekme {
+        let s = TarayiciSekme(panel: self, yapilandirma: yapilandirma)
+        if let y = yanina, let i = sekmeler.firstIndex(where: { $0 === y }) {
+            // Aynı sekmeden art arda açılanlar sırayla dizilsin: açanın sağındaki "açtıkları"nın sonuna.
+            var j = i + 1
+            while j < sekmeler.count, sekmeler[j].acan === y { j += 1 }
+            s.acan = y
+            sekmeler.insert(s, at: j)
+        } else {
+            sekmeler.append(s)
+        }
+        if let w = s.web {
+            w.isHidden = true
+            addSubview(w, positioned: .below, relativeTo: bosZemin)
+            NSLayoutConstraint.activate([
+                w.topAnchor.constraint(equalTo: ust.bottomAnchor),
+                w.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 1),
+                w.trailingAnchor.constraint(equalTo: trailingAnchor),
+                w.bottomAnchor.constraint(equalTo: bottomAnchor),
+            ])
+        }
+        if bassiz { layoutSubtreeIfNeeded() }
+        if arkada && aktif != nil { seritGuncelle() } else { sec(s, odakla: false) }
+        return s
+    }
+
+    /// Klavye odağı bu panelin içinde mi.
+    private var odakBizde: Bool {
+        window.map { w in (w.firstResponder as? NSView).map { $0.isDescendant(of: self) } ?? false } ?? false
+    }
+
+    /// Etkin sekmeyi değiştir. `odakla`: kullanıcı tıkladı (klavye odağı sayfaya ya da boşsa adres
+    /// çubuğuna). Ajan seçince odak yalnız zaten paneldeyse yeni sekmenin sayfasına taşınır,
+    /// terminalden alınmaz. `odakPaneldeydi`: kapanan sekmenin görünümü kalkmadan önceki durum.
+    func sec(_ s: TarayiciSekme, odakla: Bool, odakPaneldeydi: Bool? = nil) {
+        guard sekmeler.contains(where: { $0 === s }) else { return }
+        let odakBizde = odakPaneldeydi ?? self.odakBizde
+        let eski = aktif
+        aktif = s
+        s.sonKullanim = Date()
+        s.web?.isHidden = false
+        if let e = eski, e !== s { e.web?.isHidden = true }
+        // Kullanıcı sekmeye tıkladıysa yarım kalan adres düzenlemesi biter (yeni sekmenin adresi
+        // görünsün); ajan değiştirdiyse kullanıcının yazdığına dokunulmaz.
+        if odakla, adres.currentEditor() != nil { window?.makeFirstResponder(nil) }
+        guncelle()
+        guard acik, let w = window else { return }
+        if odakla {
+            if s.web?.url == nil { w.makeFirstResponder(adres) } else { s.web?.odakVer() }
+        } else if odakBizde && eski !== s && adres.currentEditor() == nil {
+            // Odak paneldeydi (sayfada): yeni etkin sayfaya geçer. Açılır pencereden doğan sekmenin
+            // adresi henüz yok; yine de sayfaya (adres çubuğuna değil).
+            s.web?.odakVer()
+        }
+    }
+
+    /// Sekmeyi kapat. Son sekme kapanınca yerine boş bir sekme açılır; `kullanici` değilse (ajanın
+    /// `tab close`'u) panel de gizlenir (eskiden panel kapanırdı).
+    func sekmeKapat(_ s: TarayiciSekme, kullanici: Bool) {
+        guard let i = sekmeler.firstIndex(where: { $0 === s }) else { return }
+        let odakBizde = self.odakBizde
+        let etkindi = aktif === s
+        sekmeler.remove(at: i)
+        for x in sekmeler where x.acan === s { x.acan = nil }
+        s.kapat()
+        if sekmeler.isEmpty {
+            aktif = nil
+            let yeni = sekmeEkle(arkada: false)
+            if !kullanici { gizle(odakPaneldeydi: odakBizde) } else { sec(yeni, odakla: true) }
+            return
+        }
+        if etkindi {
+            // Safari gibi: açan sekmeye dön (hâlâ açıksa), yoksa sağdaki, o da yoksa soldaki.
+            let sonraki = s.acan.flatMap { a in sekmeler.first { $0 === a } } ?? sekmeler[min(i, sekmeler.count - 1)]
+            aktif = nil
+            sec(sonraki, odakla: odakBizde && kullanici, odakPaneldeydi: odakBizde)
+        } else {
+            seritGuncelle()
+        }
+    }
+
+    /// Bir sekmenin başlığı/adresi/yüklemesi değişti.
+    func sekmeDegisti(_ s: TarayiciSekme) {
+        if s === aktif { guncelle() } else { seritGuncelle() }
+    }
+
+    /// Etkin sekmede aç (sürüm notları vb.).
+    func yukle(_ u: URL) {
+        if sekmeler.isEmpty { sekmeEkle(arkada: false) }
+        aktif?.yukle(u)
+    }
+
+    @objc private func artiBasildi() {
+        let s = sekmeEkle(arkada: false)
+        sec(s, odakla: true)
+    }
+
+    private func seritGuncelle() {
+        serit.guncelle(sekmeler.map { s in
+            TarayiciSekmeSeridi.Oge(no: s.no, ad: s.ad, etiket: s.etiket, baslik: s.baslik,
+                                    ipucu: [s.ad + (s.etiket.map { " · \($0)" } ?? ""), s.web?.title, s.web?.url?.absoluteString]
+                                        .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n"),
+                                    etkin: s === aktif, yukleniyor: s.web?.isLoading ?? false)
+        })
     }
 
     func ayiriciSuruklendi(_ dx: CGFloat, bitti: Bool) {
@@ -232,16 +338,17 @@ final class TarayiciPanel: NSView {
         ust.translatesAutoresizingMaskIntoConstraints = false
         addSubview(ust)
 
-        baslik.font = .systemFont(ofSize: 11, weight: .medium)
-        baslik.textColor = metin.withAlphaComponent(0.7)
-        baslik.lineBreakMode = .byTruncatingTail
-        baslik.translatesAutoresizingMaskIntoConstraints = false
-        baslik.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        kimlik.font = .monospacedSystemFont(ofSize: 10, weight: .regular)
-        kimlik.textColor = NSColor(tinuxHex: 0x67b5ed, alfa: 0.8)
-        kimlik.stringValue = ad
-        kimlik.toolTip = String(localized: "Agents select this browser with `\(TarayiciAd.komut) browser --tab \(ad)`")
-        kimlik.translatesAutoresizingMaskIntoConstraints = false
+        serit.translatesAutoresizingMaskIntoConstraints = false
+        serit.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        serit.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        serit.secildi = { [weak self] no in
+            guard let self, let s = self.sekmeler.first(where: { $0.no == no }) else { return }
+            self.sec(s, odakla: true)
+        }
+        serit.kapatildi = { [weak self] no in
+            guard let self, let s = self.sekmeler.first(where: { $0.no == no }) else { return }
+            self.sekmeKapat(s, kullanici: true)
+        }
 
         adres.placeholderString = String(localized: "Address or search")
         adres.font = .systemFont(ofSize: 12)
@@ -271,7 +378,7 @@ final class TarayiciPanel: NSView {
 
         for (b, s) in [(geri, #selector(geriGit)), (ileri, #selector(ileriGit)), (yenile, #selector(yenileDur)),
                        (kucult, #selector(uzaklastir)), (buyut, #selector(yakinlastir)), (oran, #selector(sifirla)),
-                       (denetci, #selector(denetciAc)), (kapat, #selector(kapatBasildi))] {
+                       (denetci, #selector(denetciAc)), (kapat, #selector(kapatBasildi)), (arti, #selector(artiBasildi))] {
             b.target = self
             b.action = s
         }
@@ -284,7 +391,7 @@ final class TarayiciPanel: NSView {
             forName: TarayiciEsitleme.durumDegisti, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.esitleGuncelle() }
         }
-        let satir1 = NSStackView(views: [kimlik, baslik, NSView(), esitleEtiket, kapat])
+        let satir1 = NSStackView(views: [serit, arti, esitleEtiket, kapat])
         satir1.orientation = .horizontal
         satir1.spacing = 6
         satir1.translatesAutoresizingMaskIntoConstraints = false
@@ -312,7 +419,11 @@ final class TarayiciPanel: NSView {
         bos.font = .systemFont(ofSize: 12)
         bos.textColor = metin.withAlphaComponent(0.4)
         bos.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(bos)
+        bosZemin.wantsLayer = true
+        bosZemin.layer?.backgroundColor = NSColor(tinuxHex: 0x050719).cgColor
+        bosZemin.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(bosZemin)
+        bosZemin.addSubview(bos)
 
         ayirici.panel = self
         ayirici.translatesAutoresizingMaskIntoConstraints = false
@@ -344,56 +455,17 @@ final class TarayiciPanel: NSView {
             cizgi.topAnchor.constraint(equalTo: topAnchor),
             cizgi.bottomAnchor.constraint(equalTo: bottomAnchor),
             cizgi.widthAnchor.constraint(equalToConstant: 1),
-            bos.centerXAnchor.constraint(equalTo: centerXAnchor),
-            bos.centerYAnchor.constraint(equalTo: centerYAnchor),
+            bosZemin.topAnchor.constraint(equalTo: ust.bottomAnchor),
+            bosZemin.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 1),
+            bosZemin.trailingAnchor.constraint(equalTo: trailingAnchor),
+            bosZemin.bottomAnchor.constraint(equalTo: bottomAnchor),
+            bos.centerXAnchor.constraint(equalTo: bosZemin.centerXAnchor),
+            bos.centerYAnchor.constraint(equalTo: bosZemin.centerYAnchor),
             ayirici.leadingAnchor.constraint(equalTo: leadingAnchor),
             ayirici.topAnchor.constraint(equalTo: topAnchor),
             ayirici.bottomAnchor.constraint(equalTo: bottomAnchor),
             ayirici.widthAnchor.constraint(equalToConstant: 5),
         ])
-        guncelle()
-    }
-
-    // MARK: web görünümü
-
-    /// Paylaşılan yapılandırma: varsayılan (kalıcı) veri deposu, girişler uygulama kapanınca kalır.
-    private func webHazirla() {
-        guard web == nil else { return }
-        let cfg = WKWebViewConfiguration()
-        cfg.websiteDataStore = bassiz ? TarayiciBassiz.veriDeposu : .default()
-        if bassiz { TarayiciBassiz.ayarla(cfg.preferences) }
-        cfg.preferences.javaScriptCanOpenWindowsAutomatically = true
-        cfg.preferences.setValue(true, forKey: "developerExtrasEnabled")
-        let ucc = cfg.userContentController
-        ucc.addUserScript(WKUserScript(source: TarayiciJS.sayfaKancasi, injectionTime: .atDocumentStart,
-                                       forMainFrameOnly: false, in: .page))
-        ucc.add(TarayiciMesajKopru(self), contentWorld: .page, name: "tinuxKonsol")
-        let w = TarayiciWeb(frame: .zero, configuration: cfg)
-        w.translatesAutoresizingMaskIntoConstraints = false
-        w.navigationDelegate = self
-        w.uiDelegate = self
-        w.allowsBackForwardNavigationGestures = true
-        w.allowsMagnification = true
-        if #available(macOS 13.3, *) { w.isInspectable = true }
-        w.underPageBackgroundColor = NSColor(tinuxHex: 0x050719)
-        addSubview(w, positioned: .below, relativeTo: ayirici)
-        NSLayoutConstraint.activate([
-            w.topAnchor.constraint(equalTo: ust.bottomAnchor),
-            w.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 1),
-            w.trailingAnchor.constraint(equalTo: trailingAnchor),
-            w.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
-        web = w
-        if bassiz { layoutSubtreeIfNeeded() }
-        let g: (WKWebView) -> Void = { [weak self] _ in MainActor.assumeIsolated { self?.guncelle() } }
-        gozlemler = [
-            w.observe(\.title) { v, _ in g(v) },
-            w.observe(\.url) { v, _ in g(v) },
-            w.observe(\.isLoading) { v, _ in g(v) },
-            w.observe(\.estimatedProgress) { v, _ in g(v) },
-            w.observe(\.canGoBack) { v, _ in g(v) },
-            w.observe(\.canGoForward) { v, _ in g(v) },
-        ]
         guncelle()
     }
 
@@ -414,11 +486,10 @@ final class TarayiciPanel: NSView {
         esitleEtiket.toolTip = String(localized: "Cookie sync: \(e.durumMetni)\nLast sync: \(e.sonEsitleme.map { f.string(from: $0) } ?? String(localized: "not yet"))\n`\(TarayiciAd.komut) browser sync status`")
     }
 
+    /// Etkin sekmenin kabuğu (adres, düğmeler, yükleme çizgisi) ve şerit.
     func guncelle() {
+        seritGuncelle()
         let w = web
-        baslik.stringValue = w?.title.flatMap { $0.isEmpty ? nil : $0 } ?? (w?.url?.host ?? String(localized: "Browser"))
-        baslik.toolTip = w?.title
-        kimlik.stringValue = etiket.map { "\(ad) · \($0)" } ?? ad
         if adres.currentEditor() == nil { adres.stringValue = w?.url?.absoluteString ?? "" }
         geri.isEnabled = w?.canGoBack ?? false
         ileri.isEnabled = w?.canGoForward ?? false
@@ -428,7 +499,7 @@ final class TarayiciPanel: NSView {
         ilerleme.isHidden = !yukleniyor
         ilerlemeGenislik.constant = (ust.bounds.width) * CGFloat(max(0.05, w?.estimatedProgress ?? 0))
         oran.title = "\(Int(((w?.pageZoom ?? 1) * 100).rounded()))%"
-        bos.isHidden = w?.url != nil
+        bosZemin.isHidden = w?.url != nil
     }
 
     // MARK: eylemler
@@ -437,7 +508,7 @@ final class TarayiciPanel: NSView {
         let s = adres.stringValue.trimmingCharacters(in: .whitespaces)
         guard !s.isEmpty, let u = Self.adresCoz(s) else { return }
         yukle(u)
-        (web as? TarayiciWeb)?.odakVer()
+        web?.odakVer()
     }
 
     /// "example.com" → https, "localhost:3000" → http, boşluklu metin → arama.
@@ -455,14 +526,6 @@ final class TarayiciPanel: NSView {
         var c = URLComponents(string: "https://duckduckgo.com/")!
         c.queryItems = [URLQueryItem(name: "q", value: t)]
         return c.url
-    }
-
-    func yukle(_ u: URL) {
-        webHazirla()
-        sonYuklemeHatasi = nil
-        if u.isFileURL { web?.loadFileURL(u, allowingReadAccessTo: u.deletingLastPathComponent()) }
-        else { web?.load(URLRequest(url: u)) }
-        guncelle()
     }
 
     @objc private func geriGit() { web?.goBack() }
@@ -502,102 +565,8 @@ final class TarayiciPanel: NSView {
             i.perform(NSSelectorFromString("show"))
         } else {
             NSSound.beep()
-            baslik.stringValue = String(localized: "Inspector: right-click the page → Inspect Element")
-        }
-    }
-
-    // MARK: konsol
-
-    func kaydet(_ m: [String: Any]) {
-        let t = m["t"] as? String ?? ""
-        let metin = m["m"] as? String ?? ""
-        switch t {
-        case "konsol":
-            konsol.append(TarayiciKayit(zaman: Date(), duzey: m["l"] as? String ?? "log", metin: metin))
-            if konsol.count > 500 { konsol.removeFirst(konsol.count - 500) }
-        case "hata":
-            hatalar.append(TarayiciKayit(zaman: Date(), duzey: "error", metin: metin))
-            if hatalar.count > 200 { hatalar.removeFirst(hatalar.count - 200) }
-        case "ag":
-            agSuren = max(0, m["n"] as? Int ?? 0)
-            agSonDegisim = Date()
-        default: break
-        }
-    }
-}
-
-// MARK: - gezinme ve UI temsilcisi
-
-extension TarayiciPanel: WKNavigationDelegate, WKUIDelegate {
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        agSuren = 0
-        agSonDegisim = Date()
-        guncelle()
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        yuklemeNo += 1
-        guncelle()
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        yuklemeBasarisiz(error)
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        yuklemeBasarisiz(error)
-    }
-
-    private func yuklemeBasarisiz(_ e: Error) {
-        let ns = e as NSError
-        if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorCancelled { return }
-        sonYuklemeHatasi = ns.localizedDescription
-        hatalar.append(TarayiciKayit(zaman: Date(), duzey: "error", metin: String(localized: "Failed to load: \(ns.localizedDescription)")))
-        yuklemeNo += 1
-        guncelle()
-    }
-
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        hatalar.append(TarayiciKayit(zaman: Date(), duzey: "error", metin: String(localized: "The page process crashed; reloading")))
-        webView.reload()
-    }
-
-    /// target=_blank ve window.open: aynı panelde açılır.
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
-                 for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let u = navigationAction.request.url { webView.load(URLRequest(url: u)) }
-        return nil
-    }
-
-    // JS iletişim kutuları ajanı kilitlemesin: hemen yanıtlanır, konsola yazılır.
-    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
-                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
-        konsol.append(TarayiciKayit(zaman: Date(), duzey: "dialog", metin: "alert: \(message)"))
-        completionHandler()
-    }
-
-    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
-                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        konsol.append(TarayiciKayit(zaman: Date(), duzey: "dialog", metin: String(localized: "confirm (accepted): \(message)")))
-        completionHandler(true)
-    }
-
-    func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?,
-                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
-        konsol.append(TarayiciKayit(zaman: Date(), duzey: "dialog", metin: String(localized: "prompt (default answer): \(prompt)")))
-        completionHandler(defaultText)
-    }
-
-    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
-                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
-        if bassiz { completionHandler(nil); return }   // başsızda dosya seçici yok
-        let p = NSOpenPanel()
-        p.allowsMultipleSelection = parameters.allowsMultipleSelection
-        p.canChooseDirectories = parameters.allowsDirectories
-        if let w = window {
-            p.beginSheetModal(for: w) { r in completionHandler(r == .OK ? p.urls : nil) }
-        } else {
-            completionHandler(nil)
+            adres.window?.makeFirstResponder(nil)
+            adres.stringValue = String(localized: "Inspector: right-click the page → Inspect Element")
         }
     }
 }
@@ -611,6 +580,8 @@ extension TarayiciPanel: WKNavigationDelegate, WKUIDelegate {
 final class TarayiciWeb: WKWebView {
     static let denemeGunlugu = ProcessInfo.processInfo.environment["TINUX_DENE"] != nil
     private var izin = false
+    /// Bu görünümün sekmesi (konsol iletileri ona gider).
+    weak var sekme: TarayiciSekme?
 
     /// Kullanıcı eylemiyle odak ver (adres çubuğu, menü).
     func odakVer() {
@@ -708,13 +679,12 @@ enum TarayiciKisayol {
     }
 }
 
+/// Sayfanın konsol/hata/ağ iletileri. Hiçbir şeyi güçlü tutmaz; ileti hangi web görünümünden geldiyse
+/// onun sekmesine gider (açılır pencereden doğan sekmeler açanın içerik denetleyicisini paylaşır).
 final class TarayiciMesajKopru: NSObject, WKScriptMessageHandler {
-    weak var panel: TarayiciPanel?
-    init(_ p: TarayiciPanel) { panel = p }
-
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let m = message.body as? [String: Any] else { return }
-        MainActor.assumeIsolated { panel?.kaydet(m) }
+        MainActor.assumeIsolated { (message.webView as? TarayiciWeb)?.sekme?.kaydet(m) }
     }
 }
 

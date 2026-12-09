@@ -7,17 +7,26 @@ import WebKit
 /// (`TarayiciBassizEv`). `TarayiciKomut` yalnız bunu görür; tarayıcı sürme kodu ikisinde ortaktır.
 @MainActor
 protocol TarayiciEv: AnyObject {
-    var tumu: [TarayiciPanel] { get }
+    /// Bütün sayfa sekmeleri (panel sırasıyla, panel içinde şerit sırasıyla).
+    var tumu: [TarayiciSekme] { get }
+    /// `tab <id>` seçimi: çağıran (köken|oturum) → sekme no. Yalnız çağıranın kendi panelinde
+    /// olmayan bir sekme seçilince tutulur; kendi panelindekini etkin sekme izler.
     var secim: [String: Int] { get set }
-    func panel(ad: String) -> TarayiciPanel?
-    func hedef(_ c: [String: Any], _ kaynak: TarayiciKaynak, tab: String?, olustur: Bool) -> (panel: TarayiciPanel?, not: String?)
-    func yeniSekme(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> (panel: TarayiciPanel?, not: String?)
-    func gizle(_ p: TarayiciPanel)
-    func yokEt(_ p: TarayiciPanel)
+    func sekme(ad: String) -> TarayiciSekme?
+    /// Çağıranın oturumunun göründüğü penceredeki panel (başsız yedekte yok).
+    func cagiranPaneli(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> TarayiciPanel?
+    func hedef(_ c: [String: Any], _ kaynak: TarayiciKaynak, tab: String?, olustur: Bool) -> (sekme: TarayiciSekme?, not: String?)
+    func yeniSekme(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> (sekme: TarayiciSekme?, not: String?)
+    /// Sekmeyi etkin yap (panelinde görünen sayfa olur; panel gizliyse gösterilir).
+    func sec(_ s: TarayiciSekme)
+    /// `close`: sekmenin panelini gizle (sayfalar kalır).
+    func gizle(_ s: TarayiciSekme)
+    /// `tab close`: sekmeyi kapat.
+    func yokEt(_ s: TarayiciSekme)
     /// `merhaba` yanıtının data/text'i (CLI'nin soket seçimi).
     func merhaba(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> [String: Any]
     /// `tab list`teki pencere sütunu.
-    func yerTanimi(_ p: TarayiciPanel) -> String
+    func yerTanimi(_ s: TarayiciSekme) -> String
 }
 
 @MainActor
@@ -29,7 +38,7 @@ final class TarayiciYonetici: NSObject, NSMenuItemValidation, TarayiciEv {
     private var sayac = 0
     private var basladi = false
     private var menuOgesi: NSMenuItem?
-    /// `tab <id>` seçimi: çağıran (köken|oturum) → panel no.
+    /// `tab <id>` seçimi: çağıran (köken|oturum) → sekme no (TarayiciEv).
     var secim: [String: Int] = [:]
     private(set) var yerelDinleyici: TarayiciDinleyici?
     private(set) var kopruler: [TarayiciKopru] = []
@@ -106,15 +115,15 @@ final class TarayiciYonetici: NSObject, NSMenuItemValidation, TarayiciEv {
         let y = cagiranYuzeyi(c, kaynak)
         let p = y?.window.flatMap { panel($0) }
         return ["data": ["app": Marka.ad, "host": Makine.buMakine.rawValue, "origin": kaynak.ad,
-                         "protocol": TarayiciAd.protokol, "visible": y != nil, "browser": p?.ad ?? NSNull(),
+                         "protocol": TarayiciAd.protokol, "visible": y != nil, "browser": p?.aktif?.ad ?? NSNull(),
                          "browsers": tumu.count, "pid": Int(getpid()), "kind": "panel"] as [String: Any],
                 "text": "\(Marka.ad) @ \(Makine.buMakine.rawValue) · " + (y != nil
                     ? String(localized: "origin \(kaynak.ad) · your session is visible in this window")
                     : String(localized: "origin \(kaynak.ad) · your session is not visible in this window"))]
     }
 
-    func yerTanimi(_ p: TarayiciPanel) -> String {
-        p.window.map { w in String(localized: "window \(w.windowNumber)") + (w.isKeyWindow ? String(localized: ", frontmost") : "") } ?? "-"
+    func yerTanimi(_ s: TarayiciSekme) -> String {
+        s.panel?.window.map { w in String(localized: "window \(w.windowNumber)") + (w.isKeyWindow ? String(localized: ", frontmost") : "") } ?? "-"
     }
 
     // MARK: menü
@@ -157,19 +166,25 @@ final class TarayiciYonetici: NSObject, NSMenuItemValidation, TarayiciEv {
 
     // MARK: paneller
 
-    var tumu: [TarayiciPanel] {
+    /// Penceresi açık paneller, açılış sırasıyla.
+    var tumPaneller: [TarayiciPanel] {
         paneller = paneller.filter { $0.value.konteyner?.window != nil }
         return paneller.values.sorted { $0.no < $1.no }
     }
+
+    var tumu: [TarayiciSekme] { tumPaneller.flatMap(\.sekmeler) }
 
     func panel(_ w: NSWindow) -> TarayiciPanel? {
         guard let k = w.contentView as? TerminalViewContainer else { return nil }
         return paneller[ObjectIdentifier(k)]
     }
 
-    func panel(ad: String) -> TarayiciPanel? {
+    func sekme(ad: String) -> TarayiciSekme? { Self.sekmeBul(tumu, ad) }
+
+    /// `t3`, `3` ya da etiket.
+    static func sekmeBul(_ l: [TarayiciSekme], _ ad: String) -> TarayiciSekme? {
         let s = ad.lowercased()
-        return tumu.first { $0.ad == s || "\($0.no)" == s || $0.etiket?.lowercased() == s }
+        return l.first { $0.ad == s || "\($0.no)" == s } ?? l.first { $0.etiket?.lowercased() == s }
     }
 
     /// Penceredeki paneli göster (yoksa kur).
@@ -189,12 +204,17 @@ final class TarayiciYonetici: NSObject, NSMenuItemValidation, TarayiciEv {
     }
 
     func gizle(_ p: TarayiciPanel) { p.gizle() }
+    func gizle(_ s: TarayiciSekme) { s.panel?.gizle() }
 
-    func yokEt(_ p: TarayiciPanel) {
-        p.yokEt()
-        p.removeFromSuperview()
-        paneller = paneller.filter { $0.value !== p }
-        secim = secim.filter { $0.value != p.no }
+    func sec(_ s: TarayiciSekme) {
+        guard let p = s.panel else { return }
+        if !p.acik { p.goster(odakla: false) }
+        p.sec(s, odakla: false)
+    }
+
+    func yokEt(_ s: TarayiciSekme) {
+        secim = secim.filter { $0.value != s.no }
+        s.panel?.sekmeKapat(s, kullanici: false)
     }
 
     // MARK: çağıran
@@ -225,53 +245,65 @@ final class TarayiciYonetici: NSObject, NSMenuItemValidation, TarayiciEv {
         return kaynak.ad + "|" + s
     }
 
-    /// Komutun hedef paneli. Sıra: `--tab`; bu çağıranın `tab <id>` seçimi; çağıranın penceresindeki panel;
-    /// en son kullanılan panel. `olustur`: hiç yoksa çağıranın (ya da öndeki) penceresinde aç.
+    func cagiranPaneli(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> TarayiciPanel? {
+        cagiranYuzeyi(c, kaynak)?.window.flatMap { panel($0) }
+    }
+
+    /// Komutun hedef sekmesi. Sıra: `--tab`; bu çağıranın başka bir paneldeki `tab <id>` seçimi;
+    /// çağıranın penceresindeki panelin etkin sekmesi; en son kullanılan sekme. `olustur`: hiç yoksa
+    /// çağıranın (ya da öndeki) penceresinde paneli aç.
     func hedef(_ c: [String: Any], _ kaynak: TarayiciKaynak, tab: String?, olustur: Bool)
-        -> (panel: TarayiciPanel?, not: String?) {
+        -> (sekme: TarayiciSekme?, not: String?) {
         if let t = tab, !t.isEmpty {
-            guard let p = panel(ad: t) else {
+            guard let s = sekme(ad: t) else {
                 let varOlan = tumu.map(\.ad).joined(separator: ", ")
-                return (nil, String(localized: "no such browser: \(t) (existing: \(varOlan))"))
+                return (nil, String(localized: "no such browser tab: \(t) (existing: \(varOlan))"))
             }
-            return (p, nil)
+            return (s, nil)
         }
-        let anahtar = Self.cagiranAnahtari(c, kaynak)
-        if let n = secim[anahtar], let p = tumu.first(where: { $0.no == n }) { return (p, nil) }
         let y = cagiranYuzeyi(c, kaynak)
         let w = y?.window
-        if let w, let p = panel(w) { return (p, nil) }
-        if olustur, let w {
-            return (ac(w, odakla: false), nil)
+        let kendi = w.flatMap { panel($0) }
+        let anahtar = Self.cagiranAnahtari(c, kaynak)
+        if let n = secim[anahtar] {
+            if let s = tumu.first(where: { $0.no == n }), s.panel !== kendi || kendi == nil { return (s, nil) }
+            secim[anahtar] = nil
         }
-        if let p = tumu.max(by: { $0.sonKullanim < $1.sonKullanim }) {
+        if let kendi, let s = kendi.aktif { return (s, nil) }
+        if olustur, let w, let p = ac(w, odakla: false) {
+            return (p.aktif, nil)
+        }
+        if let s = tumu.max(by: { $0.sonKullanim < $1.sonKullanim }) {
             let not = y == nil
                 ? nil
-                : String(localized: "no browser in this session's window; used \(p.ad)")
-            return (p, not)
+                : String(localized: "no browser in this session's window; used \(s.ad)")
+            return (s, not)
         }
         if olustur {
             let on = NSApp.keyWindow ?? NSApp.mainWindow ?? TerminalController.preferredParent?.window
             guard let on, let p = ac(on, odakla: false) else {
                 return (nil, String(localized: "no \(Marka.ad) window; could not open the browser"))
             }
-            return (p, y == nil ? String(localized: "the calling session is not visible in \(Marka.ad); opened in the frontmost window") : nil)
+            return (p.aktif, y == nil ? String(localized: "the calling session is not visible in \(Marka.ad); opened in the frontmost window") : nil)
         }
         return (nil, String(localized: "no browser open: first run `\(TarayiciAd.komut) browser open <url>`"))
     }
 
-    /// `tab new`: çağıranın penceresinde panel yoksa orada, varsa yeni bir terminal sekmesinde.
-    func yeniSekme(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> (panel: TarayiciPanel?, not: String?) {
+    /// `tab new`: çağıranın penceresindeki panelde yeni sayfa sekmesi (panel yoksa orada açılır,
+    /// ilk sekmesi döner). Çağıranın penceresi bulunamazsa öndeki pencere.
+    func yeniSekme(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> (sekme: TarayiciSekme?, not: String?) {
         let y = cagiranYuzeyi(c, kaynak)
-        let w = y?.window ?? NSApp.keyWindow ?? TerminalController.preferredParent?.window
+        let w = y?.window ?? NSApp.keyWindow ?? NSApp.mainWindow ?? TerminalController.preferredParent?.window
         guard let w else { return (nil, String(localized: "no \(Marka.ad) window")) }
-        if panel(w) == nil { return (ac(w, odakla: false), nil) }
-        let tc = w.windowController as? TerminalController
-        guard TinuxAcici.sekmeOlur(tc), let g = TinuxAcici.ghostty,
-              let yeni = TerminalController.newTab(g, from: w), let yw = yeni.window else {
-            return (nil, String(localized: "can't open a new tab in this window (full-screen mode); make room with `tab close`"))
+        let not = y == nil ? String(localized: "the calling session is not visible in \(Marka.ad); opened in the frontmost window") : nil
+        if let p = panel(w), !p.sekmeler.isEmpty {
+            if !p.acik { p.goster(odakla: false) }
+            // Boş tek sekme (yeni açılmış panel) yeniden kullanılır.
+            if p.sekmeler.count == 1, let s = p.aktif, s.web?.url == nil, s.etiket == nil { return (s, not) }
+            return (p.sekmeEkle(arkada: false), not)
         }
-        return (ac(yw, odakla: false), String(localized: "opened a new terminal tab"))
+        guard let p = ac(w, odakla: false) else { return (nil, String(localized: "no \(Marka.ad) window")) }
+        return (p.aktif, not)
     }
 }
 

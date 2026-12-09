@@ -27,6 +27,7 @@ değişmedi):
     denetleyicileriyle; AppleScript yok)
   - `TinuxKenarGorunum.swift`, `TinuxSurukle.swift`, `TinuxTema.swift` — görünüm, tık / sağ tık /
     sürükle-bırak, ilk açılış boş durumu (tmux yok uyarısı, "Add a machine", "Pair a phone")
+  - `TinuxGecmisGorunum.swift` — Oturumlar / Geçmiş seçicisi ve sohbet geçmişi listesi
   - `TinuxModel.swift`, `TinuxMakine.swift`, `TinuxCalistir.swift` — oturum modeli, makine (ssh,
     yoklama, bağlanma komutları), süreç çalıştırma
   - `TinuxKayit.swift` — hangi yüzeyde hangi (makine, oturum) açık
@@ -37,7 +38,7 @@ değişmedi):
   - `TinuxTasima.swift` — eski paket kimliğinden tercih/tarayıcı verisi taşıma
   - `TinuxAd.swift` — uygulama adı, GitHub deposu, uzak bırakma klasörü tek yerde
   - `TinuxDeneme.swift` — yalnız `TINUX_DENE` ortam değişkeniyle çalışan doğrulama kancası
-  - `Tarayici/` — ajanın sürdüğü tarayıcı, başsız yedek ve çerez eşitleme (aşağıda)
+  - `Tarayici/` — ajanın sürdüğü tarayıcı (panel, sayfa sekmeleri), başsız yedek ve çerez eşitleme (aşağıda)
 - `tinux/` — `build.sh` (derle, paketle, imzala, noter, DMG), `bin/tinux` (CLI), `oturum` (oturum
   verisi betiği), `ajan.py` (alt ajan izleyici), `skill/SKILL.md` (ajan becerisi), `ikon/`, `docs/`,
   `VERSION`, `yerel.env.example`
@@ -101,6 +102,45 @@ denetiminin son sonucu, "bu sürümü hatırlatma") UserDefaults'tadır; köprü
   mesaj gönderildi ya da yanıt bitti). Diğerlerinde tmux `session_activity` (tuş girdisiyle ilerler);
   Tinux'un kendi bağlanması/geçişi onu ilerletirse (bağlanma anı −3/+20 sn) önceki değer korunur.
   Fare çubuğun üstündeyken ya da sürüklerken sıra ve gruplar donar, çıkınca canlandırılarak yerleşir.
+- **Yeniden başlatmada kapananlar** (`oturum` → `geri_kaydi`, `TinuxDurum.geriAc/unut`): her
+  yoklama, o tmux sunucusunun bölmelerinde açık Claude Code konuşmalarını oturumların yaşadığı
+  makinede `~/.local/state/tinux/geri.json`'a yazar (sunucu başına: `-L`/`-S` ayrı; kilitli, atomik).
+  Eşleme: `~/.claude/sessions/<pid>.json` (`sessionId`, `cwd`, `tmux` "%N") ve Claude sürecinin o
+  bölmenin `pane_pid`'i altında olması (bölme kimliği başka sunucuda da olabilir). Sunucunun
+  kimliği (`pid:start_time`) değişince ya da sunucu yokken, son kayıtta açık olanlar (ve sunucu
+  ölmeden en çok 45 sn önce kaybolanlar; kapanışta Claude süreçleri tmux'tan önce ölebilir) geri
+  alınabilir olur; sunucu yaşarken kaybolan konuşma bilerek kapatılmıştır, düşer. Transkripti olmayan
+  (hiç mesaj yazılmamış) konuşma alınmaz. Başlık transkriptin son `custom-title`'ı, yoksa
+  `ai-title`'ı. JSON'da `restorable[]`; çubukta "Closed by restart" grubu, soluk satır, ↺ işareti.
+  Tık/Enter: `oturum --restore <id>` → özgün dizinde yeni tmux oturumu (eski adı boştaysa o adla),
+  `$SHELL -l -i -c 'cd <dizin> && claude --resume <id>; exec $SHELL -l'`, sonra yalın tıktaki gibi
+  bağlanır. Kayıt "açılıyor" diye işaretlenir; açık görününce düşer, 90 sn içinde görünmezse
+  (claude başlamadı) yine listelenir. Devam ettirilen konuşma aynı kimlikle sürer. × ya da sağ tık →
+  Dismiss: `oturum --dismiss <id>` (`*`: makinedeki hepsi). 30 günden eski kayıt düşer. Kayıt yalnız
+  Tinux (herhangi bir Mac'ten) o makineyi yoklarken güncellenir; ayrıca arka plan işi yok.
+- **Sohbet geçmişi** (`oturum --history` / `--open-chat`, `TinuxGecmisGorunum.swift`): arama
+  alanının altındaki seçici çubuğu iki listeden birine çevirir (hatırlanır): **Oturumlar** (canlı
+  tmux oturumları, yukarıdaki her şey) ve **Geçmiş** (her makinenin Claude Code konuşmaları, tmux'tan
+  bağımsız, açık olsun olmasın). Geçmiş sohbet uygulamalarındaki gibi: en yeni üstte, Bugün / Dün /
+  Bu hafta / Daha eski; satırda başlık (`custom-title`, yoksa `ai-title`, yoksa ilk istem), ikincil
+  bilgi proje, makine (birden çok varsa), yaş. Geçmişteyken bekleyen oturum varsa Oturumlar'ın
+  yanında turuncu nokta. Kaynak `~/.claude/projects/<proje>/<id>.jsonl` (alt ajanların
+  `<id>/subagents/` kayıtları, hiç istem ya da yanıt olmayan oturumlar ve `claude -p` oturumları,
+  yani `entrypoint` `sdk-*`/`mcp` olanlar gösterilmez); en yeni 150. Zaman dosyadaki son
+  kullanıcı/asistan satırının `timestamp`'i (mtime değil: içerik yazılmadan da değişiyor). Dosya
+  baştan sona okunmaz: baş 512 KB (ilk istem, `cwd`, giriş noktası) dosya başına bir kez, son 1 MB
+  (son zaman, başlıklar; yalnız aday satırlar çözülür) dosya değişince; 512 KB'tan büyük dosya
+  büyüdüyse yalnız yeni kısmı. Sonuç oturumların makinesinde `~/.cache/tinux/sohbet.json`'da (0600;
+  boy + mtime + inode değişmemişse dosyaya bakılmaz). Liste yalnız Geçmiş görünürken ve en sık 20
+  sn'de bir istenir (geçince ve sohbet açınca hemen). **Açık işareti:** `oturum --json` her oturum
+  için bölmelerinde açık Claude konuşmalarının kimliklerini verir (`claude`; eşleme yeniden başlatma
+  kaydıyla aynı: `~/.claude/sessions/<pid>.json` + süreç soyu); açık konuşma o oturumun durum
+  noktasını, "açık" yazısını ve ekrandaysa soldaki şeridi taşır. **Tık** (⌥ sağa, ⌥⇧ alta, ⌘ sekme,
+  sürükle-bırak; satırlarla aynı): açıksa `--open-chat` o bölmeyi oturumunda öne alır (select-window
+  + select-pane) ve oturum yalın tıktaki gibi açılır/öne gelir; yeniden başlatmada kapanmışsa
+  `--restore` yolu; değilse kaydın `cwd`'sinde yeni tmux oturumu (adı proje klasörü, doluysa `-2`…)
+  `$SHELL -l -i -c 'cd <dizin> && claude --resume <id>; exec $SHELL -l'`, sonra bağlanır. Dizin
+  silinmişse hata notu. Uzak kipte hepsi o makinede (betik ssh stdin'inden, kurulum yok).
 - **Alt ajanlar:** Claude oturumunun alt ajanları satırın altında girintili ağaç (ok ile açılır,
   seçim hatırlanır; varsayılan: çalışan varsa açık; kapalıyken çalışan sayısı). Kaynak
   `oturum --json` → `agents` (`~/.claude/projects/<proje>/<oturum>/subagents/*.meta.json`:
@@ -115,11 +155,31 @@ denetiminin son sonucu, "bu sürümü hatırlatma") UserDefaults'tadır; köprü
 - **Başlık yalnız dosya yoluysa** (bırakılan dosya mesaj olarak gitmiş) çubukta "📎 dosya adı".
 - **Uzak oturuma dosya** (`TinuxBirak.swift`): uzak oturumlu bölmeye bırakılan dosyalar (Finder,
   ekran görüntüsü küçük resmi, dosya sözü) ve ⌘V ile panodaki dosya/görüntü, tar + listelemedeki ssh
-  yoluyla `~/.cache/tinux/birakilan/<damga>/` altına gider; terminale uzak yol yapıştırılır. 7 günden
-  eski bırakmalar her yüklemede silinir; 512 MB üstü yüklenmez. Hata: not + yerel yol. Uzak bölme
-  önce Tinux kaydından, kayıt yoksa bölmenin ön plan sürecinden (ssh'nin gerçek hedef argümanı)
-  tanınır. Dosyalar üç yoldan okunur: öğe başına `public.file-url`, NSURL nesnesi, yalnız metin
-  olarak gelen var olan mutlak yol. Günlük (dosya adı yok):
+  yoluyla `~/.cache/tinux/birakilan/<damga>/` altına gider. Uzak yol baştan belirlenip (ev klasörü
+  listeleme raporunun `home` alanından; yoksa bir kez sorulur) terminale hemen yazılır. Uzakta
+  `<damga>/` hemen `.tinux-geliyor` işaretiyle açılır; tar akışı uygulama üzerinden (bayt sayılarak,
+  belleğe dolmadan) `ssh -T`'ye aktarılır ve `.<damga>.part`'a iner; yalnız yerel tar da uzak açma
+  da başarılıysa ikinci bir ssh öğeleri `<damga>/`'ya taşıyıp işareti siler (yarım ya da eksik
+  dosya yazılan yolda hiç görünmez). Hata: .part, işaret ve boş klasör silinir, not çıkar. Süre
+  sınırı yok, 60 sn hiç bayt ilerlemezse kesilir; etiket yüzde gösterir. Uzak ad: denetim
+  karakterleri `_` olur; tar `-H`: yapıştırılan sembolik bağın hedefi gider, klasör içindeki bağlar
+  bağ kalır. Damga 12 onaltılık; var olan klasöre dokunulmaz. 7 günden eski bırakmalar (yarım
+  `.part`'lar dahil) her yüklemede silinir; 2 GB üstü yüklenmez (yerel yol yazılır). Uzak bölme
+  önce Tinux kaydından, kayıt yoksa ya da kayıt yerel bir oturumsa bölmenin süreçlerinden tanınır
+  (`TinuxUzakTani.swift`): ön plan süreç grubunun bütün üyeleri (`mini` gibi ssh'yi çocuk olarak
+  çalıştıran betik), ön plan yerel tmux istemcisiyse gösterdiği tmux bölmesinin ön plan grubu; ssh
+  hedefi bir adayla aynıysa, `ssh -G` ile çözülen adlar kesişiyorsa ya da ssh soketinin karşı
+  adresi adayların çözülmüş adreslerinden biriyse (arkada 5 dakikada bir çözülür) eşleşir. Bölmede
+  ssh var ama makine eşleşmiyorsa panodaki/bırakılan dosyanın yerel yolu yazılmaz, not çıkar (yalnız
+  metin olarak kopyalanmış yol yazı olarak gider); ssh yoksa Ghostty'nin yerel davranışı aynen.
+  Tanınmama nedeni günlükte (`⌘V uzak tanınmadı: …`). ⌘V (Caps Lock vb. bayraklar sayılmaz),
+  menüden ve sağ tıkla Yapıştır tek yoldan geçer (`yapistirIstegi`): panoda dosya/görüntü varsa
+  olay hemen devralınır, bölme arkada tanınır (arayüz beklemez), yerelse Ghostty'nin kendi
+  yapıştırması çalıştırılır. Devralınmayan her durum (başka değiştirici, odak bölmede değil)
+  günlükte. 64 MB altı tek dosyalar yapıştırma anında kopyalanır (geçici kaynak silinse de gider);
+  yerele geri düşüşte geçici dosyanın yolu yazılmaz. Tamamlama yarıda kalırsa uzak klasör tümüyle
+  silinir. Dosyalar üç yoldan okunur: öğe başına
+  `public.file-url`, NSURL nesnesi, yalnız metin olarak gelen var olan mutlak yol. Günlük (dosya adı yok):
   `log show --last 30m --predicate 'subsystem == "<paket kimliği>" AND category == "birak"'`.
 - **Kenar hareketi** (`TinuxHareket.swift`, Bildirim Merkezi'nin aynası): iki parmaktan en soldakinin
   trackpad'in sol şeridinde başlaması ve sağa kaydırma açar; açıkken iki parmakla her yerden sola
@@ -136,7 +196,7 @@ Yukarı akış dosyalarına küçük dokunuşlar (her biri `Tinux` yorumuyla iş
 | `App/AppDelegate.swift` | açılışta `TinuxKenar.basla()`; `application(_:openFile:)` telefonun `.tinuxkey` dosyasını eşleştirmeye verir |
 | `App/main.swift` | ilk satırda `TarayiciBassiz.belkiCalistir()` (`--tinux-yedek` / `--tinux-esitle` kipleri) |
 | `Ghostty/Ghostty.App.swift` | ⌘, / "Settings…" Tinux Ayarlar'ını açar; Ghostty'nin dosyası oradaki düğmeden |
-| `Ghostty/Surface View/SurfaceView_AppKit.swift` | sürükle-bırakta önce `TinuxBirak` (uzak oturum) |
+| `Ghostty/Surface View/SurfaceView_AppKit.swift` | sürükle-bırakta ve `paste:` (menü, sağ tık) eyleminde önce `TinuxBirak` (uzak oturum) |
 | `Features/Update/UpdateController.swift` | Sparkle başlatılmaz; "güncellemeleri denetle" uyarı verir |
 | `Features/About/AboutView.swift` | ad, simge, "Ghostty tabanlı · MIT" satırı, Ghostty sürüm takibi satırı |
 | `Features/Custom App Icon/AppIcon.swift` | `AppIconUpdater.update` Tinux'ta hiçbir şey yapmaz (`macos-icon` Ghostty simgesini geri getirmesin) |
@@ -161,6 +221,20 @@ süreç adına bakıyor). Ghostty'nin ayar yolu Zig çekirdeğinde sabit (`~/.co
   dokunulmadan kalır. Aç/kapa ⌥⌘B (Görünüm → Tarayıcı) ya da panelin ✕'i; genişlik sol kenardan
   sürüklenir, hatırlanır; terminale en az ~240 pt bırakılır. Tam ekranda pencere çerçevesine
   dokunulmaz. Kenar çubuğu başlığında da aç/kapa düğmesi (🌐; tam ekranda menü görünmediği için).
+- **Sayfa sekmeleri** (`TarayiciSekme.swift`, şerit `TarayiciSekmeSeridi.swift`): panelin üstünde
+  küçük bir şerit; her sekme kendi WKWebView'ı, konsol/hata kaydı ve yükleme durumu, hepsi aynı
+  `WKWebsiteDataStore.default()` (girişler ve çerez eşitleme ortak; sekme başına depo yok). Kimlikler
+  `t1`, `t2` … süreç boyunca tek, pencereler arası çakışmaz; panel artık ajana kimlikle görünmez.
+  Tık seçer, × ya da orta tık kapatır, + yeni boş sekme. Son sekme kapanınca yerine boş sekme açılır
+  (ajanın `tab close`'u bunu yapınca panel de gizlenir). Kapanan etkin sekmeden sonra açan sekmeye,
+  yoksa sağdakine geçilir. `target=_blank`/`window.open` açan sekmenin yanında yeni sekme olur (WebKit'in
+  verdiği yapılandırmayla, `window.opener` çalışır); ⌘-tık ve orta tık bağlantıyı arkada, ⌘⇧-tık önde
+  açar; `window.close()` açılır sekmeyi kapatır. Açılır sekme açanın içerik denetleyicisini paylaşır;
+  konsol iletisi `message.webView` üzerinden kendi sekmesine gider. Arkadaki sekmenin görünümü gizlidir
+  (`isHidden`; WebKit sayfayı görünmez sayar, zamanlayıcıları kısabilir); `screenshot` onu kısa süre
+  etkin sekmenin altında görünür yapıp çeker. **Kısayol yok:** ⌘T/⌘W, ⌘⇧[ ]/⌃Tab, ⌘1–9 Ghostty'nin
+  terminal sekmelerine ait. **Kalıcı değil:** sekmeler uygulama yeniden açılınca geri gelmez
+  (pencere geri yüklemesi Ghostty'nin; panel ona bağlanmadı).
 - **Odak çalınmaz.** Web görünümü (`TarayiciWeb`) pencerenin ilk yanıtlayıcısı yalnız kullanıcı ona
   tıklayınca ya da kullanıcı eylemiyle (adres çubuğunda Enter, ⌥⌘B ile açma) olur;
   `TerminalWindow.makeFirstResponder`'daki tek satırlık kanca ajanın click/type/fill/focus'unun
@@ -178,7 +252,7 @@ süreç adına bakıyor). Ghostty'nin ayar yolu Zig çekirdeğinde sabit (`~/.co
   girişler uygulama kapanınca kalır). Adres çubuğu (alan adı → https, `localhost:…` → http, boşluklu
   metin → DuckDuckGo), geri/ileri/yenile-durdur, başlık, yükleniyor çizgisi, yakınlaştırma, Web
   Denetçisi (`isInspectable`; düğme WebKit'in özel `_inspector.show`'unu dener, yoksa sağ tık → Öğeyi
-  Denetle). `target=_blank` aynı panelde açılır. `alert/confirm/prompt` beklemeden geçilir (confirm =
+  Denetle). `target=_blank` yeni sekmede açılır (yukarıda). `alert/confirm/prompt` beklemeden geçilir (confirm =
   kabul) ve `console`a yazılır: ajan kilitlenmesin. Panel ajan tarafından açılınca klavye odağı
   terminalde kalır; kullanıcı açınca adres çubuğuna geçer.
 - **`tinux browser …`** (Vercel agent-browser'ın komut adları; Apache-2.0, yalnız adlar ve
@@ -189,7 +263,7 @@ süreç adına bakıyor). Ghostty'nin ayar yolu Zig çekirdeğinde sabit (`~/.co
   `--timeout-ms`), `get title|url|text|html|value|attr|count|box|styles`, `is
   visible|hidden|enabled|disabled|checked|editable`, `find role|text|label|placeholder|alt|title|
   testid|first|last|nth … [eylem]`, `eval`, `screenshot [yol] [--out]`, `console [--clear]`, `errors
-  [--clear]`, `zoom`, `close`, `tab [list|new [url] [--label]|<id>|close [id]]`, `status`,
+  [--clear]`, `zoom`, `close` (paneli gizler), `tab [list|new [url] [--label]|<id>|close [id]]`, `status`,
   `sync status|exclude|include|on|off`. Değiştiren komutlarda `--snapshot-after`; her yerde `--json`,
   `--tab <t1|etiket>`. CLI iletileri yerele göre İngilizce ya da Türkçe (`TINUX_LANG=en|tr` ezer).
   Olaylar sayfada JS ile üretilir (`isTrusted=false`; metin girişi önce `execCommand('insertText')`
@@ -213,10 +287,16 @@ süreç adına bakıyor). Ghostty'nin ayar yolu Zig çekirdeğinde sabit (`~/.co
 - Bağlantı başına bir istek: tek satır JSON `{"v":1,"cmd","args","opts","caller","tab"}` → tek satır
   JSON `{"ok","text","data","warning"}` / `{"ok":false,"error"}`. `caller`: tty, tmux oturumu/grubu ve
   (yerelde) o oturumun istemci tty'leri, makine adı.
-- **Hangi tarayıcı:** `--tab`; bu çağıranın `tab <id>` seçimi; çağıranın bölmesinin göründüğü
-  penceredeki panel (yerelde tty / tmux istemci tty'si, uzakta Tinux'un kendi oturum kaydı
-  `TinuxKayit` ile (makine, tmux oturumu)); en son kullanılan panel. `open` panel yoksa çağıranın
-  penceresinde (bulunamazsa öndeki pencerede) açar.
+- **Hangi sekme:** `--tab <t2|etiket>`; bu çağıranın `tab <id>` ile başka bir pencerenin panelinde
+  seçtiği sekme; çağıranın bölmesinin göründüğü penceredeki panelin **etkin sekmesi** (yerelde tty /
+  tmux istemci tty'si, uzakta Tinux'un kendi oturum kaydı `TinuxKayit` ile (makine, tmux oturumu));
+  en son kullanılan sekme. Kendi panelindeki `tab <id>` o sekmeyi etkin yapar, ayrıca hatırlanmaz:
+  kullanıcı şeritte sekme değiştirince ajan da onu izler. `open` panel yoksa çağıranın penceresinde
+  (bulunamazsa öndeki pencerede) açar. Arkadaki sekmeye giden komut onu öne getirmez.
+- **`tab`:** `list` bütün panellerin sekmeleri (`shown` etkin ve panel açık, `background`, `hidden`
+  panel gizli; `*` komutların gideceği); `new [url] [--label]` çağıranın panelinde yeni sekme ve onu
+  etkin yapar (panel yoksa açar, ilk boş sekmesini kullanır; eskiden yeni terminal sekmesinde ikinci
+  panel açılıyordu, o yol kalktı); `<id>` seçer ve öne getirir; `close [id]` kapatır.
 - **Yetki sınırı:** komutlar yalnız tarayıcıyı sürer; dosya sistemi ya da kabuk komutu yok.
   `screenshot` PNG baytlarını yanıtta döndürür, dosyayı CLI çağıranın makinesine yazar.
   **`eval` bilinen ve istenen bir yetkidir:** açık sayfada, sayfanın kökeniyle (çerezler, girişli
@@ -257,7 +337,7 @@ süreç adına bakıyor). Ghostty'nin ayar yolu Zig çekirdeğinde sabit (`~/.co
 ### Yedek tarayıcı (yedek makinede, başsız)
 
 Bu Mac'teki Tinux kapalı/uykudayken uzak makinedeki ajanlar da tarayıcı kullanabilsin diye.
-`TarayiciBassiz.swift`; sürme kodu (TarayiciKomut/Panel/JS) pencereyle ortak, panellerin evi
+`TarayiciBassiz.swift`; sürme kodu (TarayiciKomut/Panel/Sekme/JS) pencereyle ortak, panellerin evi
 `TarayiciEv` protokolüyle soyutlandı (`TarayiciYonetici` pencere, `TarayiciBassizEv` başsız).
 
 - **Aynı ikilinin kipi:** `Tinux.app/Contents/MacOS/ghostty --tinux-yedek`. `main.swift`'in ilk satırı
@@ -287,7 +367,8 @@ Bu Mac'teki Tinux kapalı/uykudayken uzak makinedeki ajanlar da tarayıcı kulla
   açılması gerektiği söylenir (önceki sayfa yalnız bildirilir, açılmaz: form tekrar gönderimi); geri
   dönüşte tersi. `status` ilk satırda hangisine konuşulacağını söyler. Yedekte localhost uyarısı yok
   (yedek zaten o makinede).
-- Sınır: yedekte dosya seçici yok; `tab new` yeni başsız sekme açar.
+- Sınır: yedekte dosya seçici yok. Yedekte şerit yok: her sekme ayrı bir başsız panel (tek sekmeli);
+  `tab new` yenisini açar, `tab close` kaldırır, `target=_blank` aynı sayfada açılır.
 
 ### Çerez eşitleme (bu Mac'in penceresi ⇄ yedek makinedeki yedek)
 
@@ -472,7 +553,7 @@ Ortam değişkenleri:
 
 | Değişken | Ne yapar |
 |---|---|
-| `TINUX_DENE="<adım>;<adım>…"` | Doğrulama kancası (`macos/Sources/Features/Tinux/TinuxDeneme.swift` başında tam liste). Örnekler: `pencere`, `bekle:<sn>`, `kenar`, `tus:d:cmd`, `ac:<makine>:<oturum>:<sekme\|sag\|alt\|pencere>`, `birak:…`, `durum`, `foto:<png>`, `yeni:<makine>`, `hareket:<ac\|kapa\|…>`, `ayarlar:<genel\|makineler\|telefonlar\|tarayici\|gorunum\|guncellemeler>`, `ayarfoto:<png>`, `sina:<makine id>:<çıktı>` (bağlantı sınaması), `eslestir:<id,id>:<çıktı>` (QR URL'si), `anahtar:<yol.tinuxkey>`, `telefonlar:<çıktı>`, `makineekle:<JSON>`, `makinesil:<id>`, `satirlar:<çıktı>`, `bekledosya:<yol>:<sn>`, `cik`. |
+| `TINUX_DENE="<adım>;<adım>…"` | Doğrulama kancası (`macos/Sources/Features/Tinux/TinuxDeneme.swift` başında tam liste). Örnekler: `liste:<oturumlar\|gecmis>`, `sohbet:<makine>:<kimlik başı>[:<yer>]`, `sohbetler:<çıktı>`, `pencere`, `bekle:<sn>`, `kenar`, `tus:d:cmd`, `ac:<makine>:<oturum>:<sekme\|sag\|alt\|pencere>`, `birak:…`, `durum`, `foto:<png>`, `yeni:<makine>`, `hareket:<ac\|kapa\|…>`, `tk:<komut>[:arg\|--tab=t2\|--label=x]` (tarayıcı komutu), `tik:<adres\|sayfa\|sayfacmd\|serit:<n>\|kapatx:<n>\|arti>`, `ortatik:<n>`, `sekmeler` (panel sekmeleri ve odak), `ayarlar:<genel\|makineler\|telefonlar\|tarayici\|gorunum\|guncellemeler>`, `ayarfoto:<png>`, `sina:<makine id>:<çıktı>` (bağlantı sınaması), `eslestir:<id,id>:<çıktı>` (QR URL'si), `anahtar:<yol.tinuxkey>`, `telefonlar:<çıktı>`, `makineekle:<JSON>`, `makinesil:<id>`, `satirlar:<çıktı>`, `bekledosya:<yol>:<sn>`, `cik`. |
 | `-demo` argümanı ya da `TINUX_DEMO=1` | Ekran görüntüsü kipi (`TinuxDemo.swift`): uydurma makineler ve oturumlar; ssh, tmux, ağ yok, ayar dosyasına yazılmaz (`open -n /Applications/Tinux.app --args -demo`). |
 | `TINUX_DENE_ONAY=1` | Onay pencereleri kendiliğinden kabul edilir, bilgi pencereleri yalnız stdout'a yazılır (eşleştirme, CLI kurulumu, makine silme sınamaları için). |
 | `TINUX_DENE_TMUX="<id>=<soket>,…"` | O makinenin tmux'u `tmux -L <soket>` olur (gerçek tmux sunucusu yerine atılabilir bir sunucu); bu Mac için kimlik `yerel` de olur. |

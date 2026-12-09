@@ -11,7 +11,7 @@
 //   ghostty --tinux-esitle   Çerez eşitleme aktarıcısı: öbür Mac'teki Tinux penceresi ssh ile çalıştırır;
 //                            stdin/stdout'u yedek sunucunun soketine bağlar (sunucu yoksa başlatır).
 //
-// Tarayıcı sürme kodu (TarayiciKomut, TarayiciPanel, TarayiciJS) pencereyle ortaktır; burada yalnız
+// Tarayıcı sürme kodu (TarayiciKomut, TarayiciPanel, TarayiciSekme, TarayiciJS) pencereyle ortaktır; burada yalnız
 // panellerin evi (`TarayiciBassizEv`) ve yaşam döngüsü var.
 import AppKit
 import WebKit
@@ -109,8 +109,9 @@ enum TarayiciBassiz {
 
 // MARK: - başsız panellerin evi
 
-/// Yedeğin "sekme"leri: her biri ekranda hiç gösterilmeyen bir pencerenin içeriği olan bir
-/// `TarayiciPanel` (WKWebView'ın düzen ve ekran görüntüsü için bir boyutu olsun diye).
+/// Yedeğin sekmeleri: her biri ekranda hiç gösterilmeyen bir pencerenin içeriği olan, tek sayfa
+/// sekmeli bir `TarayiciPanel` (WKWebView'ın düzen ve ekran görüntüsü için bir boyutu olsun diye).
+/// Sekme şeridi yok; `tab new` yeni bir başsız panel açar, `tab close` onu kaldırır.
 @MainActor
 final class TarayiciBassizEv: TarayiciEv {
     static let ortak = TarayiciBassizEv()
@@ -120,14 +121,13 @@ final class TarayiciBassizEv: TarayiciEv {
     var secim: [String: Int] = [:]
     static let boyut = NSSize(width: 1280, height: 860)
 
-    var tumu: [TarayiciPanel] { paneller }
+    var tumu: [TarayiciSekme] { paneller.flatMap(\.sekmeler) }
 
-    func panel(ad: String) -> TarayiciPanel? {
-        let s = ad.lowercased()
-        return paneller.first { $0.ad == s || "\($0.no)" == s || $0.etiket?.lowercased() == s }
-    }
+    func sekme(ad: String) -> TarayiciSekme? { TarayiciYonetici.sekmeBul(tumu, ad) }
 
-    private func yeni() -> TarayiciPanel {
+    func cagiranPaneli(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> TarayiciPanel? { nil }
+
+    private func yeni() -> TarayiciSekme? {
         sayac += 1
         let p = TarayiciPanel(no: sayac, konteyner: nil)
         p.translatesAutoresizingMaskIntoConstraints = true
@@ -141,48 +141,51 @@ final class TarayiciBassizEv: TarayiciEv {
         paneller.append(p)
         p.goster(odakla: false)
         p.layoutSubtreeIfNeeded()
-        return p
+        return p.aktif
     }
 
-    func hedef(_ c: [String: Any], _ kaynak: TarayiciKaynak, tab: String?, olustur: Bool) -> (panel: TarayiciPanel?, not: String?) {
+    func hedef(_ c: [String: Any], _ kaynak: TarayiciKaynak, tab: String?, olustur: Bool) -> (sekme: TarayiciSekme?, not: String?) {
         if let t = tab, !t.isEmpty {
-            guard let p = panel(ad: t) else {
-                let varOlan = paneller.map(\.ad).joined(separator: ", ")
-                return (nil, String(localized: "no such browser: \(t) (existing: \(varOlan))"))
+            guard let s = sekme(ad: t) else {
+                let varOlan = tumu.map(\.ad).joined(separator: ", ")
+                return (nil, String(localized: "no such browser tab: \(t) (existing: \(varOlan))"))
             }
-            return (p, nil)
+            return (s, nil)
         }
         let anahtar = TarayiciYonetici.cagiranAnahtari(c, kaynak)
-        if let n = secim[anahtar], let p = paneller.first(where: { $0.no == n }) { return (p, nil) }
-        if let p = paneller.max(by: { $0.sonKullanim < $1.sonKullanim }) { return (p, nil) }
+        if let n = secim[anahtar], let s = tumu.first(where: { $0.no == n }) { return (s, nil) }
+        if let s = tumu.max(by: { $0.sonKullanim < $1.sonKullanim }) { return (s, nil) }
         if olustur { return (yeni(), nil) }
         return (nil, String(localized: "no open page in the backup browser: first run `\(TarayiciAd.komut) browser open <url>`"))
     }
 
-    func yeniSekme(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> (panel: TarayiciPanel?, not: String?) {
+    func yeniSekme(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> (sekme: TarayiciSekme?, not: String?) {
         (yeni(), nil)
     }
 
-    func gizle(_ p: TarayiciPanel) { p.gizle() }
+    func sec(_ s: TarayiciSekme) {}
 
-    func yokEt(_ p: TarayiciPanel) {
+    func gizle(_ s: TarayiciSekme) { s.panel?.gizle() }
+
+    func yokEt(_ s: TarayiciSekme) {
+        guard let p = s.panel else { return }
         p.yokEt()
         pencereler.removeValue(forKey: p.no)?.contentView = nil
         paneller.removeAll { $0 === p }
-        secim = secim.filter { $0.value != p.no }
+        secim = secim.filter { $0.value != s.no }
     }
 
     func merhaba(_ c: [String: Any], _ kaynak: TarayiciKaynak) -> [String: Any] {
-        let son = paneller.max(by: { $0.sonKullanim < $1.sonKullanim })
+        let son = tumu.max(by: { $0.sonKullanim < $1.sonKullanim })
         let e = TarayiciEsitleme.ortak
         return ["data": ["app": Marka.ad, "host": Makine.buMakine.rawValue, "origin": kaynak.ad,
                          "protocol": TarayiciAd.protokol, "visible": false, "kind": "yedek",
-                         "browser": son?.ad ?? NSNull(), "browsers": paneller.count, "pid": Int(getpid()),
+                         "browser": son?.ad ?? NSNull(), "browsers": tumu.count, "pid": Int(getpid()),
                          "sync": e?.durumMetni ?? "yok"] as [String: Any],
-                "text": String(localized: "backup (headless) browser @ \(Makine.buMakine.rawValue) · \(paneller.count) tabs · sync: \(e?.durumMetni ?? String(localized: "none"))")]
+                "text": String(localized: "backup (headless) browser @ \(Makine.buMakine.rawValue) · \(tumu.count) tabs · sync: \(e?.durumMetni ?? String(localized: "none"))")]
     }
 
-    func yerTanimi(_ p: TarayiciPanel) -> String { String(localized: "headless") }
+    func yerTanimi(_ s: TarayiciSekme) -> String { String(localized: "headless") }
 }
 
 // MARK: - eşitleme aktarıcısı (ssh'nin uzak komutu)

@@ -231,6 +231,16 @@
         }
       }
     },
+    "%@: resuming the conversation…" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: konuşma geri açılıyor…"
+          }
+        }
+      }
+    },
     "%@: starting a new session…" : {
       "localizations" : {
         "tr" : {
@@ -341,12 +351,12 @@
         }
       }
     },
-    "(no browsers)" : {
+    "(no browser tabs)" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(tarayıcı yok)"
+            "value" : "(tarayıcı sekmesi yok)"
           }
         }
       }
@@ -601,16 +611,6 @@
         }
       }
     },
-    "Agents select this browser with `%@ browser --tab %@`" : {
-      "localizations" : {
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajanlar bu tarayıcıyı `%1$@ browser --tab %2$@` ile seçer"
-          }
-        }
-      }
-    },
     "Appearance" : {
       "localizations" : {
         "tr" : {
@@ -741,6 +741,26 @@
         }
       }
     },
+    "Claude Code conversations on every machine, open or not; click one to go to it or resume it" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her makinedeki Claude Code konuşmaları, açık olsun olmasın; tıklayınca ona gider ya da sürdürürsün"
+          }
+        }
+      }
+    },
+    "Claude Code conversations on your machines appear here, open or not." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makinelerindeki Claude Code konuşmaları, açık olsun olmasın, burada görünür."
+          }
+        }
+      }
+    },
     "Click: bring forward" : {
       "localizations" : {
         "tr" : {
@@ -757,6 +777,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tıkla: bu bölmede aç (açıksa öne getirir) · ⌥-tıkla: sağa böl · ⌥⇧-tıkla: aşağı böl · ⌘-tıkla: yeni sekme\nBir bölmenin üzerine sürükle: bıraktığın kenara doğru böler"
+          }
+        }
+      }
+    },
+    "Click: resume in a new tmux session in its folder (claude --resume) · ⌥-click: split right · ⌥⇧-click: split down · ⌘-click: new tab\nDrag onto a pane: splits toward the edge you drop on" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tık: kendi klasöründe yeni bir tmux oturumunda sürdür (claude --resume) · ⌥-tık: sağa böl · ⌥⇧-tık: alta böl · ⌘-tık: yeni sekme\nBir bölmeye sürükle: bırakılan kenara doğru böler"
           }
         }
       }
@@ -791,6 +821,16 @@
         }
       }
     },
+    "Close Tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sekmeyi Kapat"
+          }
+        }
+      }
+    },
     "Close the browser (⌥⌘B)" : {
       "localizations" : {
         "tr" : {
@@ -817,6 +857,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu terminal bölmesi kapatılsın mı?"
+          }
+        }
+      }
+    },
+    "Closed by restart" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden başlatmada kapananlar"
+          }
+        }
+      }
+    },
+    "Closed when the machine restarted. Click: resume the conversation in a new tmux session (claude --resume) · ⌥-click: split right · ⌘-click: new tab\nRight-click: dismiss" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makine yeniden başlarken kapandı. Tık: konuşmayı yeni bir tmux oturumunda geri aç (claude --resume) · ⌥-tık: sağa böl · ⌘-tık: yeni sekme\nSağ tık: listeden kaldır"
+          }
+        }
+      }
+    },
+    "Closed when the machine restarted; click to resume" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makine yeniden başlarken kapandı; geri açmak için tıkla"
           }
         }
       }
@@ -941,6 +1011,16 @@
         }
       }
     },
+    "Could not dismiss" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılamadı"
+          }
+        }
+      }
+    },
     "Could not install" : {
       "localizations" : {
         "tr" : {
@@ -1041,6 +1121,16 @@
         }
       }
     },
+    "Could not resume the conversation" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konuşma geri açılamadı"
+          }
+        }
+      }
+    },
     "Could not save %@: %@" : {
       "localizations" : {
         "tr" : {
@@ -1057,6 +1147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosya %1$@ makinesine gönderilemedi (%2$@); yerel yol yapıştırıldı."
+          }
+        }
+      }
+    },
+    "Could not send the file to %@ (%@); the pasted path may not exist." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya %1$@ makinesine gönderilemedi (%2$@); yapıştırılan yol olmayabilir."
           }
         }
       }
@@ -1097,6 +1197,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedefler `ssh`'den sonra yazacağın şeylerdir: bir sunucu adı, kullanıcı@sunucu, bir IP ya da ~/.ssh/config'deki bir takma ad (ssh ayarların geçerlidir). Birden fazlaysa ilk yanıt veren kullanılır (ör. önce ev ağı, sonra Tailscale)."
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listeden kaldır"
+          }
+        }
+      }
+    },
+    "Dismiss (the conversation stays in Claude's history)" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listeden kaldır (konuşma Claude'un geçmişinde kalır)"
+          }
+        }
+      }
+    },
+    "Dismiss all closed by restart on %@" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ üzerinde yeniden başlatmada kapananların hepsini kaldır"
           }
         }
       }
@@ -1157,6 +1287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yüklenemedi: %@"
+          }
+        }
+      }
+    },
+    "File not sent: this pane looks remote but its machine is not in Tinux settings" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya gönderilmedi: bölme uzak görünüyor ama makinesi Tinux ayarlarında yok"
           }
         }
       }
@@ -1277,6 +1417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alt ajanları gizle"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçmiş"
           }
         }
       }
@@ -1491,6 +1641,16 @@
         }
       }
     },
+    "Live tmux sessions on every machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her makinedeki canlı tmux oturumları"
+          }
+        }
+      }
+    },
     "Loading…" : {
       "localizations" : {
         "tr" : {
@@ -1567,6 +1727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu alan adlarını hiç eşitleme"
+          }
+        }
+      }
+    },
+    "New Tab" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Sekme"
           }
         }
       }
@@ -1661,6 +1831,26 @@
         }
       }
     },
+    "No conversations yet" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz konuşma yok"
+          }
+        }
+      }
+    },
+    "No matching conversations" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşen konuşma yok"
+          }
+        }
+      }
+    },
     "No other machines yet" : {
       "localizations" : {
         "tr" : {
@@ -1731,6 +1921,16 @@
         }
       }
     },
+    "Older" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha eski"
+          }
+        }
+      }
+    },
     "On the phone, tap Connect." : {
       "localizations" : {
         "tr" : {
@@ -1757,6 +1957,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sürüm Sayfasını Aç"
+          }
+        }
+      }
+    },
+    "Open in a tmux session. Click: go to its pane" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir tmux oturumunda açık. Tık: bölmesine git"
           }
         }
       }
@@ -2051,6 +2261,16 @@
         }
       }
     },
+    "Resume here" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada geri aç"
+          }
+        }
+      }
+    },
     "Row tint" : {
       "localizations" : {
         "tr" : {
@@ -2107,6 +2327,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ makinesine gönderiliyor…"
+          }
+        }
+      }
+    },
+    "Sent to %@, but to %@; the pasted path is wrong." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ makinesine gönderildi ama %2$@ klasörüne; yapıştırılan yol yanlış."
+          }
+        }
+      }
+    },
+    "Sessions" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturumlar"
           }
         }
       }
@@ -2571,6 +2811,16 @@
         }
       }
     },
+    "This week" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta"
+          }
+        }
+      }
+    },
     "Tint its rows in the sidebar" : {
       "localizations" : {
         "tr" : {
@@ -2667,6 +2917,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tinux, yeni Ghostty'ye kendi sürümleriyle geçer."
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
           }
         }
       }
@@ -2811,6 +3071,16 @@
         }
       }
     },
+    "Yesterday" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün"
+          }
+        }
+      }
+    },
     "You have %@." : {
       "localizations" : {
         "tr" : {
@@ -2891,6 +3161,16 @@
         }
       }
     },
+    "background" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "arkada"
+          }
+        }
+      }
+    },
     "backup (headless) browser @ %@ · %lld tabs · sync: %@" : {
       "localizations" : {
         "tr" : {
@@ -2967,6 +3247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kapandı (%1$d) %2$@"
+          }
+        }
+      }
+    },
+    "closed by restart" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yeniden başlatmada kapandı"
           }
         }
       }
@@ -3131,6 +3421,16 @@
         }
       }
     },
+    "could not read the files" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dosyalar okunamadı"
+          }
+        }
+      }
+    },
     "could not run on the page: %@" : {
       "localizations" : {
         "tr" : {
@@ -3177,6 +3477,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ekran görüntüsü alınamadı: %@"
+          }
+        }
+      }
+    },
+    "could not write on the other machine" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "öbür makinede yazılamadı"
           }
         }
       }
@@ -3461,12 +3771,12 @@
         }
       }
     },
-    "no browser to close" : {
+    "no browser tab to close" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kapatılacak tarayıcı yok"
+            "value" : "kapatılacak tarayıcı sekmesi yok"
           }
         }
       }
@@ -3511,12 +3821,12 @@
         }
       }
     },
-    "no such browser: %@ (existing: %@)" : {
+    "no such browser tab: %@ (existing: %@)" : {
       "localizations" : {
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "böyle bir tarayıcı yok: %1$@ (var olanlar: %2$@)"
+            "value" : "böyle bir tarayıcı sekmesi yok: %1$@ (var olanlar: %2$@)"
           }
         }
       }
@@ -3607,6 +3917,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kapalı"
+          }
+        }
+      }
+    },
+    "open" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "açık"
           }
         }
       }
@@ -4007,6 +4327,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tmux kurulu değil. Makineye kur, örneğin `sudo apt install tmux`."
+          }
+        }
+      }
+    },
+    "too large" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çok büyük"
           }
         }
       }

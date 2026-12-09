@@ -16,6 +16,13 @@
 //   bekledosya:<yol>:<sn>   dosya gelene dek bekle
 //   makineekle:<makine JSON>  makinesil:<id>   Ayarlar → Makineler'deki kaydet/sil yolu
 //   satirlar:<çıktı dosyası>             kenar çubuğu satırları (makine|oturum|araç|durum)
+//   tk:<komut>[:arg|--tab=t2|--label=x]  tarayıcı komutu (soket isteğiyle aynı)
+//   tik:<adres|sayfa|sayfacmd|serit:<n>|kapatx:<n>|arti>   ortatik:<n>   sekmeler   tarayıcı paneli
+//   unut:<Makine>:<ad>                   yeniden başlatmada kapanmış konuşmayı listeden kaldır
+//                                        (ac:<Makine>:<ad> o satırı geri açar)
+//   liste:<oturumlar|gecmis>             kenar çubuğunun listesi
+//   sohbet:<Makine>:<kimlik başı>[:<yer>] geçmişteki konuşmayı aç (tık gibi)
+//   sohbetler:<çıktı dosyası>            geçmiş satırları (makine|kimlik|grup|açık oturum|başlık)
 import AppKit
 
 @MainActor
@@ -90,9 +97,19 @@ enum TinuxDeneme {
                     print("DENE sira:", sec.map { "\($0.o.name)@\($0.o.state)/\($0.sira % 100000)" }.joined(separator: " "))
                 case "tk":
                     // tk:<komut>[:arg|arg…]: tarayıcı komutu (CLI'nin soketten verdiğiyle aynı giriş).
-                    let args = p.count > 2 ? p[2...].joined(separator: ":").split(separator: "|").map(String.init) : []
-                    let r = await TarayiciKomut.isle(["cmd": p[1], "args": args],
-                                                     TarayiciKaynak(makine: Makine.buMakine, yerel: true))
+                    // `--tab=t2` argümanı isteğin `tab`ı, `--<ad>=<değer>` seçenek olur.
+                    var args = p.count > 2 ? p[2...].joined(separator: ":").split(separator: "|").map(String.init) : []
+                    var istek: [String: Any] = ["cmd": p[1]]
+                    var secenek: [String: Any] = [:]
+                    args.removeAll { x in
+                        guard x.hasPrefix("--"), let e = x.firstIndex(of: "=") else { return false }
+                        let ad = String(x[x.index(x.startIndex, offsetBy: 2)..<e]), deger = String(x[x.index(after: e)...])
+                        if ad == "tab" { istek["tab"] = deger } else { secenek[ad] = deger }
+                        return true
+                    }
+                    istek["args"] = args
+                    istek["opts"] = secenek
+                    let r = await TarayiciKomut.isle(istek, TarayiciKaynak(makine: Makine.buMakine, yerel: true))
                     let ozet = ((r["text"] as? String) ?? (r["error"] as? String) ?? "").prefix(160)
                     print("DENE tk \(p[1]): ok=\(r["ok"] ?? "-") \(ozet.replacingOccurrences(of: "\n", with: " ⏎ "))")
                 case "odak":
@@ -156,7 +173,7 @@ enum TinuxDeneme {
                     }
                 case "fare":
                     d.fareUstte = p[1] == "1"
-                case "tik", "nsapp", "podak", "kiyas", "sayfaodak", "menudok", "sagtik", "zincir":
+                case "tik", "nsapp", "podak", "kiyas", "sayfaodak", "menudok", "sagtik", "zincir", "ortatik", "sekmeler":
                     // Tarayıcı paneli: gerçek olay yolu (NSApp.sendEvent: yerel izleyiciler, pencere,
                     // menü) ile tık ve tuş; odak ve yapıştırılanın panodakiyle eşitliği (içerik basılmaz).
                     if let w = on { await tarayiciAdim(p, w) }
@@ -169,6 +186,12 @@ enum TinuxDeneme {
                     else { print("DENE: yok \(a)") }
                     try? await Task.sleep(nanoseconds: 200_000_000)
                     while !d.acilan.isEmpty { try? await Task.sleep(nanoseconds: 100_000_000) }
+                case "unut":
+                    // unut:<Makine>:<ad>: yeniden başlatmada kapanmış konuşmayı listeden kaldır.
+                    if let s = d.satirlar.first(where: { $0.makine.rawValue == p[1] && $0.o.name == p[2] && $0.geriAlinabilir }) {
+                        d.unut(s)
+                    } else { print("DENE: yok \(a)") }
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
                 case "birak":
                     guard let s = bul(), let c = on?.windowController as? TerminalController,
                           let y = c.focusedSurface ?? c.surfaceTree.root?.leftmostLeaf(), let yw = y.window else {
@@ -188,6 +211,21 @@ enum TinuxDeneme {
                     d.birak(s, ekranNoktasi: n, pencere: yw)
                     try? await Task.sleep(nanoseconds: 200_000_000)
                     while !d.acilan.isEmpty { try? await Task.sleep(nanoseconds: 100_000_000) }
+                case "liste":
+                    d.liste = KenarListesi(rawValue: p[1]) ?? .oturumlar
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    while d.liste == .gecmis && d.gecmisYukleniyor { try? await Task.sleep(nanoseconds: 200_000_000) }
+                case "sohbet":
+                    if let h = d.sohbetler.first(where: { $0.makine.rawValue == p[1] && $0.s.id.hasPrefix(p[2]) }) {
+                        d.sohbetAc(h, Yer(rawValue: p.count > 3 ? p[3] : "yerinde") ?? .yerinde, pencere: on)
+                    } else { print("DENE: yok \(a)") }
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    while !d.acilan.isEmpty { try? await Task.sleep(nanoseconds: 100_000_000) }
+                case "sohbetler":
+                    let metin = d.sohbetler.map { h in
+                        "\(h.makine.rawValue)|\(h.s.id)|\(ZamanGrubu.grup(h.sira))|\(d.acikSatir(h)?.o.name ?? "-")|\(h.baslik)"
+                    }
+                    try? (metin.joined(separator: "\n") + "\n").write(toFile: String(a.dropFirst(10)), atomically: true, encoding: .utf8)
                 case "durum":
                     durum(d)
                 case "ayarlar":
@@ -252,7 +290,7 @@ enum TinuxDeneme {
                     }
                     try? (satirlar.joined(separator: "\n") + "\n").write(toFile: String(a.dropFirst(11)), atomically: true, encoding: .utf8)
                 case "satirlar":
-                    let metin = d.satirlar.map { "\($0.makine.rawValue)|\($0.o.name)|\($0.o.tool)|\($0.o.state)|\($0.bayat)" }
+                    let metin = d.satirlar.map { "\($0.makine.rawValue)|\($0.o.name)|\($0.o.tool)|\($0.o.state)|\($0.bayat)|\($0.baslik)" }
                         + d.makineler.map { "makine \($0.ad.rawValue) yerel=\($0.yerel) hata=\(d.hatalar[$0.ad] ?? "-")" }
                     try? (metin.joined(separator: "\n") + "\n").write(toFile: String(a.dropFirst(9)), atomically: true, encoding: .utf8)
                 case "foto":
@@ -277,27 +315,46 @@ enum TinuxDeneme {
 
     static func tarayiciAdim(_ p: [String], _ w: NSWindow) async {
         let panel = TarayiciYonetici.ortak.panel(w)
-        func olay(_ t: NSEvent.EventType, _ nokta: NSPoint) -> NSEvent? {
-            NSEvent.mouseEvent(with: t, location: nokta, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+        func olay(_ t: NSEvent.EventType, _ nokta: NSPoint, _ m: NSEvent.ModifierFlags = []) -> NSEvent? {
+            NSEvent.mouseEvent(with: t, location: nokta, modifierFlags: m, timestamp: ProcessInfo.processInfo.systemUptime,
                                windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
         }
         switch p[0] {
         case "tik":
             let hedef: NSView?
+            // tik:serit:<sıra> sekmeye, tik:kapatx:<sıra> sekmenin ×'ine, tik:arti + düğmesine,
+            // tik:sayfacmd sayfaya ⌘ ile.
+            let sira = p.count > 2 ? Int(p[2]) ?? 0 : 0
             switch p[1] {
             case "adres": hedef = panel?.denemeAdres
-            case "sayfa": hedef = panel?.web
+            case "sayfa", "sayfacmd": hedef = panel?.web
+            case "serit": hedef = panel?.denemeSerit.oge(sira)
+            case "kapatx": hedef = panel?.denemeSerit.oge(sira)?.denemeKapat
+            case "arti": hedef = panel?.denemeArti
             default: hedef = (w.contentView as? TerminalViewContainer)?.terminalView
             }
             guard let v = hedef else { print("DENE tik: hedef yok"); return }
             var yerel = NSPoint(x: v.bounds.midX, y: v.bounds.midY)
-            if p[1] == "sayfa" { yerel = NSPoint(x: 80, y: v.isFlipped ? 40 : v.bounds.height - 40) }
+            if p[1].hasPrefix("sayfa") { yerel = NSPoint(x: 80, y: v.isFlipped ? 40 : v.bounds.height - 40) }
             let n = v.convert(yerel, to: nil)
-            if let a = olay(.leftMouseDown, n) { NSApp.sendEvent(a) }
+            let m: NSEvent.ModifierFlags = p[1] == "sayfacmd" ? .command : []
+            if let a = olay(.leftMouseDown, n, m) { NSApp.sendEvent(a) }
             try? await Task.sleep(nanoseconds: 80_000_000)
-            if let b = olay(.leftMouseUp, n) { NSApp.sendEvent(b) }
+            if let b = olay(.leftMouseUp, n, m) { NSApp.sendEvent(b) }
             try? await Task.sleep(nanoseconds: 300_000_000)
             print("DENE tik \(p[1]) → ilk yanıtlayıcı: \(w.firstResponder.map { "\(type(of: $0))" } ?? "-")")
+        case "ortatik":
+            // ortatik:<sıra>: sekmeye orta tık (olay doğrudan sekme görünümüne; AppKit orta tuşu
+            // NSEvent.mouseEvent ile üretemiyor).
+            if let v = panel?.denemeSerit.oge(Int(p[1]) ?? 0),
+               let cg = CGEvent(mouseEventSource: nil, mouseType: .otherMouseUp, mouseCursorPosition: .zero, mouseButton: .center),
+               let e = NSEvent(cgEvent: cg) {
+                v.otherMouseUp(with: e)
+            }
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            print("DENE ortatik → sekmeler: \(panel?.sekmeler.map { ($0.etkin ? "*" : "") + $0.ad }.joined(separator: " ") ?? "-")")
+        case "sekmeler":
+            print("DENE sekmeler: \(panel?.sekmeler.map { ($0.etkin ? "*" : "") + $0.ad + "=" + ($0.web?.url?.absoluteString ?? "-") }.joined(separator: " ") ?? "-") ilk=\(w.firstResponder.map { "\(type(of: $0))" } ?? "-")")
         case "nsapp":
             let kodlar: [String: UInt16] = ["a": 0, "c": 8, "v": 9, "x": 7, "z": 6, "l": 37, "r": 15, "h": 4]
             var m: NSEvent.ModifierFlags = []
@@ -340,7 +397,7 @@ enum TinuxDeneme {
             }
         case "sayfaodak":
             // Kullanıcı tıklamış gibi (ekran kilitliyken pencere anahtar olamıyor, tık odak vermiyor).
-            if let p = panel?.web as? TarayiciWeb {
+            if let p = panel?.web {
                 p.odakVer()
                 _ = try? await p.evaluateJavaScript("document.querySelector('#in').focus()")
             }

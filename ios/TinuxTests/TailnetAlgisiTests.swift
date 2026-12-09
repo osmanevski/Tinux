@@ -10,21 +10,21 @@ final class TailnetAlgisiTests: XCTestCase {
     private func a(_ ad: String, _ adres: String) -> GomuluTailnet.Arayuz { .init(ad: ad, ipv4: ip(adres)) }
 
     func testHucreselCGNATTailscaleSayilmaz() {
-        let l = [a("lo0", "127.0.0.1"), a("en0", "192.168.1.23"), a("pdp_ip0", "100.72.10.7")]
+        let l = [a("lo0", "127.0.0.1"), a("en0", "192.168.1.20"), a("pdp_ip0", "100.88.12.40")]
         XCTAssertFalse(GomuluTailnet.tailscaleTuneliGorunuyor(l))
     }
 
     func testYalnizWiFiTailscaleYok() {
-        XCTAssertFalse(GomuluTailnet.tailscaleTuneliGorunuyor([a("lo0", "127.0.0.1"), a("en0", "192.168.1.23")]))
+        XCTAssertFalse(GomuluTailnet.tailscaleTuneliGorunuyor([a("lo0", "127.0.0.1"), a("en0", "192.168.1.20")]))
     }
 
     func testBaskaVPNTuneliTailscaleSayilmaz() {
         // Geçit gibi bir paket tüneli 198.18.0.0/15 kullanır.
-        XCTAssertFalse(GomuluTailnet.tailscaleTuneliGorunuyor([a("en0", "192.168.1.23"), a("utun4", "198.18.0.1")]))
+        XCTAssertFalse(GomuluTailnet.tailscaleTuneliGorunuyor([a("en0", "192.168.1.20"), a("utun4", "198.18.0.1")]))
     }
 
     func testTailscaleTuneliIpucu() {
-        let l = [a("en0", "192.168.1.23"), a("pdp_ip0", "100.72.10.7"), a("utun5", "100.101.102.104")]
+        let l = [a("en0", "192.168.1.20"), a("pdp_ip0", "100.88.12.40"), a("utun5", "100.101.102.103")]
         XCTAssertTrue(GomuluTailnet.tailscaleTuneliGorunuyor(l))
     }
 

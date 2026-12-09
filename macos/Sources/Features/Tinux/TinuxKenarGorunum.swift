@@ -30,6 +30,7 @@ struct KenarCubugu: View {
         VStack(spacing: 0) {
             ust
             aramaAlani
+            ListeSecici(durum: durum)
             liste
             AltBilgi(durum: durum)
         }
@@ -104,7 +105,9 @@ struct KenarCubugu: View {
                 .font(.system(size: 12))
                 .focused($aramaOdakta)
                 .onSubmit {
-                    if let s = durum.duzListe.first { durum.ac(s, pencere: baglam.pencere) }
+                    if durum.liste == .gecmis {
+                        if let h = durum.sohbetGruplari.first?.satirlar.first { durum.sohbetAc(h, pencere: baglam.pencere) }
+                    } else if let s = durum.duzListe.first { durum.ac(s, pencere: baglam.pencere) }
                     durum.arama = ""
                     baglam.klavyeyiBirak()
                 }
@@ -125,36 +128,46 @@ struct KenarCubugu: View {
     private var liste: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 2) {
-                ForEach(durum.gruplar) { g in
-                    Text(g.baslik)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(g.id == "waiting" ? Tema.turuncu : Tema.soluk)
-                        .padding(.leading, 10).padding(.top, 10).padding(.bottom, 2)
-                    ForEach(g.satirlar) { s in
-                        KenarSatiri(satir: s, durum: durum, baglam: baglam,
-                                    aciliyor: durum.acilan.contains(s.id),
-                                    burada: durum.buradaAcik(s), odakta: durum.odakta(s),
-                                    agacAcik: durum.agacAcik(s))
-                            .transition(.opacity)
-                        if durum.agacAcik(s) {
-                            ForEach(s.ajanAgaci) { d in
-                                AjanSatiri(dugum: d, satir: s, durum: durum, baglam: baglam)
-                                    .transition(.opacity.combined(with: .move(edge: .top)))
-                            }
-                        }
-                    }
+                if durum.liste == .gecmis {
+                    GecmisListesi(durum: durum, baglam: baglam)
+                } else {
+                    oturumListesi
                 }
-                if !durum.satirlar.isEmpty { IlkCagri() }
             }
             .padding(.horizontal, 6).padding(.bottom, 8)
         }
         .scrollIndicators(.never)
         .onHover { durum.fareUstte = $0 }
         .overlay {
-            if durum.satirlar.isEmpty {
+            if durum.liste == .gecmis {
+                if durum.sohbetGruplari.isEmpty { GecmisBos(durum: durum) }
+            } else if durum.satirlar.isEmpty {
                 BosDurum(durum: durum, baglam: baglam)
             }
         }
+    }
+
+    @ViewBuilder private var oturumListesi: some View {
+        ForEach(durum.gruplar) { g in
+            Text(g.baslik)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(g.id == "waiting" ? Tema.turuncu : Tema.soluk)
+                .padding(.leading, 10).padding(.top, 10).padding(.bottom, 2)
+            ForEach(g.satirlar) { s in
+                KenarSatiri(satir: s, durum: durum, baglam: baglam,
+                            aciliyor: durum.acilan.contains(s.id),
+                            burada: durum.buradaAcik(s), odakta: durum.odakta(s),
+                            agacAcik: durum.agacAcik(s))
+                    .transition(.opacity)
+                if durum.agacAcik(s) {
+                    ForEach(s.ajanAgaci) { d in
+                        AjanSatiri(dugum: d, satir: s, durum: durum, baglam: baglam)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                }
+            }
+        }
+        if !durum.satirlar.isEmpty { IlkCagri() }
     }
 }
 
@@ -216,6 +229,12 @@ struct KenarSatiri: View {
         HStack(alignment: .top, spacing: 9) {
             Group {
                 if aciliyor { ProgressView().controlSize(.mini).frame(width: 8, height: 8) }
+                else if s.geriAlinabilir {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 8.5, weight: .bold)).foregroundStyle(Tema.soluk)
+                        .frame(width: 8, height: 8)
+                        .help(String(localized: "Closed when the machine restarted; click to resume"))
+                }
                 else { DurumNoktasi(durum: s.o.state) }
             }
             .padding(.top, 5)
@@ -254,10 +273,13 @@ struct KenarSatiri: View {
                             .help(String(localized: "\(s.calisanAjan) sub-agents running"))
                     }
                     if let c = s.o.ctx { BaglamCubugu(yuzde: c).frame(width: 30) }
+                    if s.geriAlinabilir {
+                        Text("closed by restart").font(.system(size: 10.5)).foregroundStyle(Tema.soluk).lineLimit(1)
+                    }
                 }
             }
         }
-        .padding(.leading, 9).padding(.trailing, ajanVar ? 22 : 9).padding(.vertical, 7)
+        .padding(.leading, 9).padding(.trailing, ajanVar || s.geriAlinabilir ? 22 : 9).padding(.vertical, 7)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .fill(zemin(renkli))
@@ -277,9 +299,24 @@ struct KenarSatiri: View {
             }
         }
         .animation(.easeOut(duration: 0.15), value: odakta)
-        .opacity(s.bayat ? 0.45 : (s.baglanabilir || s.odaklanabilir ? 1 : 0.6))
+        .opacity(s.bayat ? 0.45 : (s.baglanabilir || s.odaklanabilir ? 1 : (s.geriAlinabilir ? 0.72 : 0.6)))
         .contentShape(Rectangle())
         .overlay { SatirKatmaniGorunumu(satir: s, durum: durum, uzerinde: $uzerinde) }
+        // Geri alınabilir satırda: üstüne gelince "listeden kaldır" düğmesi (katmanın üstünde).
+        .overlay(alignment: .trailing) {
+            if s.geriAlinabilir && uzerinde && !aciliyor {
+                Button { durum.unut(s) } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(Tema.soluk)
+                        .frame(width: 18, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 3)
+                .help(String(localized: "Dismiss (the conversation stays in Claude's history)"))
+            }
+        }
         // Ağaç oku satır katmanının üstünde: tık satırı açmaz, ağacı açıp kapar.
         .overlay(alignment: .trailing) {
             if ajanVar {

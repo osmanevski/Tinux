@@ -173,8 +173,11 @@ Wait:      wait <ms> · wait <selector> [--state visible|hidden|attached|detache
            wait --text <t> · wait --url <pattern> · wait --load-state load|domcontentloaded|networkidle
            wait --fn <js>   (all take --timeout-ms N, default 10000)
 Other:     eval <js> · screenshot [<path>] [--out <path>] · console [--clear] · errors [--clear]
-           zoom [percent] · close · tab [list] · tab new [url] [--label L] · tab <id> · tab close [id]
+           zoom [percent] · close (hide the panel; pages stay)
            status   (which browser commands go to, sockets)
+Tabs:      tab [list] · tab new [url] [--label L] · tab <id> · tab close [id]
+           Page tabs (t1, t2 …) in the browser panel of your session's window. Commands act on the
+           panel's active tab unless --tab names one; a background tab is driven without showing it.
 Cookies:   sync status · sync exclude <domain> · sync include <domain> · sync off · sync on
            (cookie sync between two Macs; values are never shown, only domains and counts)
 
@@ -208,8 +211,11 @@ Bekleme:   wait <ms> · wait <seçici> [--state visible|hidden|attached|detached
            wait --text <t> · wait --url <desen> · wait --load-state load|domcontentloaded|networkidle
            wait --fn <js>   (hepsinde --timeout-ms N, varsayılan 10000)
 Diğer:     eval <js> · screenshot [<yol>] [--out <yol>] · console [--clear] · errors [--clear]
-           zoom [yüzde] · close · tab [list] · tab new [url] [--label L] · tab <id> · tab close [id]
+           zoom [yüzde] · close (paneli gizler; sayfalar kalır)
            status   (hangi tarayıcıya konuşulduğu, soketler)
+Sekmeler:  tab [list] · tab new [url] [--label L] · tab <id> · tab close [id]
+           Oturumunun penceresindeki tarayıcı panelinin sayfa sekmeleri (t1, t2 …). --tab verilmezse
+           komutlar panelin etkin sekmesine gider; arkadaki sekme gösterilmeden sürülür.
 Çerezler:  sync status · sync exclude <alan> · sync include <alan> · sync off · sync on
            (iki Mac arası çerez eşitleme; değer gösterilmez, yalnız alan adı ve sayı)
 

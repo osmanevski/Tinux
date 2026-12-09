@@ -88,7 +88,7 @@ enum TinuxAcici {
     private static let kabuklar: Set<String> = ["zsh", "bash", "sh", "fish", "dash", "ksh", "tcsh"]
 
     /// Sürecin adı ve ebeveyni (libproc; ağ yok).
-    static func surec(_ pid: Int32) -> (ad: String, ebeveyn: Int32)? {
+    nonisolated static func surec(_ pid: Int32) -> (ad: String, ebeveyn: Int32)? {
         var b = [CChar](repeating: 0, count: 256)
         guard proc_name(pid, &b, UInt32(b.count)) > 0 else { return nil }
         var bilgi = proc_bsdinfo()
@@ -110,7 +110,7 @@ enum TinuxAcici {
     }
 
     /// Sürecin argümanları (KERN_PROCARGS2; ağ yok).
-    static func argumanlar(_ pid: Int32) -> [String] {
+    nonisolated static func argumanlar(_ pid: Int32) -> [String] {
         var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
         var boy = 0
         guard sysctl(&mib, 3, nil, &boy, nil, 0) == 0, boy > 4 else { return [] }
@@ -130,45 +130,10 @@ enum TinuxAcici {
         return sonuc
     }
 
-    /// Which machine a pane is connected to, from its foreground process: the first word of a
-    /// machine's `connectCommand`, or `ssh … <one of its ssh destinations> …`. nil if unknown.
+    /// Which machine a pane is connected to, from its processes (TinuxUzakTani: the foreground
+    /// group, a local tmux client's pane, ssh aliases and the ssh socket's peer address). nil if unknown.
     static func surecMakinesi(_ y: Ghostty.SurfaceView) -> MakineAdi? {
-        guard let pid = y.surfaceModel?.foregroundPID else { return nil }
-        let a = argumanlar(Int32(pid))
-        guard !a.isEmpty else { return nil }
-        let adlar = a.prefix(3).map { ($0 as NSString).lastPathComponent }
-        let uzaklar = Durum.ortak.makineler.filter { !$0.yerel }
-        if let b = ProcessInfo.processInfo.environment["TINUX_SAHTE_BETIK"],
-           adlar.contains((b as NSString).lastPathComponent) { return uzaklar.first?.ad }
-        for m in uzaklar {
-            if let k = m.ayar?.connectCommand?.split(separator: " ").first.map(String.init),
-               !k.contains("{"), adlar.contains((k as NSString).lastPathComponent) { return m.ad }
-        }
-        if adlar.first == "ssh" {
-            // The destination is ssh's first operand: skip options and the values of options that take one.
-            let degerli = Set("BbcDEeFIiJLlmOoPpQRSWw")
-            var hostlar: [String] = []
-            var i = a.index(after: a.startIndex)
-            while i < a.endIndex {
-                let x = a[i]
-                if x == "--" { if a.index(after: i) < a.endIndex { hostlar = [a[a.index(after: i)].lowercased()] }; break }
-                if x.hasPrefix("-") && x.count > 1 {
-                    // "-p22" carries its value; "-p 22" takes the next word. Flags may be bundled (-tt).
-                    if let son = x.last, degerli.contains(son), x.count == 2 { i = a.index(after: i) }
-                    i = a.index(after: i)
-                    continue
-                }
-                hostlar = [x.lowercased()]
-                break
-            }
-            for m in uzaklar {
-                let hedefler = Set(m.adaylar.map { $0.lowercased() })
-                if hostlar.contains(where: { hedefler.contains($0) || hedefler.contains($0.split(separator: "@").last.map(String.init) ?? $0) }) {
-                    return m.ad
-                }
-            }
-        }
-        return nil
+        TinuxUzakTani.bul(y).makine
     }
 
     @discardableResult

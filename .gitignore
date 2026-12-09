@@ -38,4 +38,5 @@ ios/build/
 
 # Tinux: local signing identity
 tinux/yerel.env
+tinux/YEREL-KURULUM.md
 tinux/dist/

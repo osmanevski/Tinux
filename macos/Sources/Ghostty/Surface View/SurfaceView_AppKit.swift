@@ -1664,6 +1664,7 @@ extension Ghostty {
         }
 
         @IBAction func paste(_ sender: Any?) {
+            if TinuxBirak.yapistirIstegi(self, nereden: "Yapıştır") { return } // Tinux
             guard let surface = self.surface else { return }
             let action = "paste_from_clipboard"
             if !ghostty_surface_binding_action(surface, action, UInt(action.lengthOfBytes(using: .utf8))) {

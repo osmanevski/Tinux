@@ -4,13 +4,16 @@ panes outside tmux) as JSON for the Tinux sidebar and the iPhone app.
 
 Python standard library only (python3 3.9+). Runs on the machine whose sessions are listed:
 locally, or on a remote machine through ssh with the script on stdin (nothing is installed).
-Pane contents are kept in memory only; nothing is written to disk or logs.
+Pane contents are kept in memory only. The one thing written to disk is the restart record
+(see `geri_kaydi`): ids, working directories and titles of the Claude Code conversations open in
+tmux, so they can be resumed after the tmux server dies (reboot).
 
 Agent detection is best effort: Claude Code sessions get state, model, context and sub-agents
 when Claude's own state files exist; Codex/Gemini get a coarse state from the screen; anything
 else is reported as its command name with state "running" (shells as "idle").
 """
 import argparse
+import errno
 import glob
 import json
 import locale
@@ -146,8 +149,8 @@ class Tmux:
 
 ALANLAR = ['session_id', 'session_group', 'session_attached', 'session_created',
            'session_activity', 'window_id', 'window_active', 'pane_id',
-           'pane_active', 'pane_current_command', 'pane_current_path',
-           'socket_path', 'session_name']
+           'pane_active', 'pane_current_command', 'pane_current_path', 'pane_pid',
+           'pid', 'start_time', 'socket_path', 'session_name']
 FMT = '\t'.join('#{%s}' % a for a in ALANLAR)
 
 
@@ -206,6 +209,9 @@ class Kayit:
 def topla(tm):
     """Tüm oturumları iki tmux çağrısıyla topla ve çözümle."""
     rc, out, err = tm.calistir('list-panes', '-a', '-F', FMT)
+    tm.sunucu = None          # tmux sunucusunun kimliği (pid:başlangıç); sunucu yoksa None
+    tm.bolmeler = {}          # pane_id -> (pane_pid, session_name)
+    tm.durumlar = {}
     if rc != 0:
         if 'no server' in err or 'error connecting' in err or 'No such file' in err:
             return [], None
@@ -219,6 +225,11 @@ def topla(tm):
             continue
         d = dict(zip(ALANLAR, p))
         soket = d['socket_path']
+        tm.sunucu = '%s:%s' % (d['pid'], d['start_time'])
+        try:
+            tm.bolmeler[d['pane_id']] = (int(d['pane_pid']), d['session_name'])
+        except ValueError:
+            pass
         o = oturumlar.setdefault(d['session_name'], {
             'name': d['session_name'], 'id': d['session_id'],
             'group': d['session_group'],
@@ -278,10 +289,16 @@ def topla(tm):
 
     ekranlar = yakala_hepsi(tm, [k.bolme for k in kayitlar])
     durumlar = claude_durumlari()
+    tm.durumlar = durumlar
+    ata = surec_atalari() if durumlar else {}
     for k in kayitlar:
         cozumle(k, ekranlar.get(k.bolme, ''))
-        # Claude'un kendi durum dosyası ekrandan daha güvenilir (onay bekliyor mu?)
+        # Claude'un kendi durum dosyası ekrandan daha güvenilir (onay bekliyor mu?). Dosyadaki
+        # bölme kimliği (%N) başka bir tmux sunucusunda da olabilir: süreç bu bölmenin altında mı?
         d = durumlar.get('bolme:' + (k.bolme or ''))
+        b = tm.bolmeler.get(k.bolme or '')
+        if d and not (b and altinda(ata, int(d.get('pid') or 0), b[0])):
+            d = None
         if k.arac == 'claude' and d:
             k.durum = CLAUDE_DURUM.get(d.get('status'), k.durum)
             k.girdi = tur_zamani(d)
@@ -430,7 +447,7 @@ def claude_durumlari():
             os.kill(pid, 0)
         except (OSError, ValueError, TypeError):
             continue
-        kisa = {x: d.get(x) for x in ('pid', 'status', 'sessionId', 'cwd', 'statusUpdatedAt')}
+        kisa = {x: d.get(x) for x in ('pid', 'status', 'sessionId', 'cwd', 'statusUpdatedAt', 'tmux')}
         sonuc['pid:%d' % pid] = kisa
         t = d.get('tmux') or ''
         if '.' in t:
@@ -590,6 +607,602 @@ def transkript_ozeti(cwd, oturum_kimligi):
     return {'model': adi, 'ctx': ctx, 'istem': istem, 'zaman': zaman}
 
 
+# ---------------------------------------------------------------- yeniden başlatma kaydı
+
+# tmux bellekte yaşar: makine yeniden başlayınca (ya da tmux sunucusu ölünce) oturumlar ve
+# içlerindeki Claude Code konuşmaları gider; transkriptler diskte kalır ve `claude --resume <id>`
+# ile aynı dizinden geri açılır. Her yoklama, o an tmux'ta açık Claude konuşmalarını oturumların
+# yaşadığı makinede bir dosyaya yazar. Sunucunun kimliği (pid + başlangıç zamanı) değişmişse ya
+# da sunucu yoksa, son kayıtta açık olup şimdi açık olmayan konuşmalar "geri alınabilir" olur.
+# Sunucu yaşarken kaybolan konuşma bilerek kapatılmıştır: kayıttan düşer (sunucu ölümünden hemen
+# önceki KAPANIS_PAYI saniye hariç; kapanışta önce Claude süreçleri ölebilir).
+
+KAPANIS_PAYI = 45            # sn: sunucu ölümünden bu kadar önce kaybolan konuşma da geri gelir
+GORULDU_YENILE = 30          # sn: "sunucu en son canlı görüldü" damgası bu sıklıkla yazılır
+GERI_OMUR = 30 * 86400       # sn: geri alınmayan kayıt bu kadar sonra düşer
+ACILIYOR = 90                # sn: geri açılan konuşma bu süre gizli; açık görünmezse yine listelenir
+
+
+def kayit_dizini():
+    return os.path.join(os.environ.get('XDG_STATE_HOME') or os.path.expanduser('~/.local/state'), 'tinux')
+
+
+def soket_anahtari(a):
+    """Kaydın hangi tmux sunucusuna ait olduğu (-L/-S ile verilen deneme sunucuları ayrı)."""
+    if a.socket_path:
+        return 'S:' + os.path.abspath(a.socket_path)
+    return 'L:' + (a.socket or 'default')
+
+
+class Kilit:
+    """Kayıt dosyasına tek yazar (aynı makineyi iki Mac'in Tinux'u aynı anda yoklayabilir)."""
+
+    def __init__(self, yol):
+        self.yol = yol
+        self.f = None
+
+    def __enter__(self):
+        import fcntl
+        os.makedirs(os.path.dirname(self.yol), mode=0o700, exist_ok=True)
+        self.f = open(self.yol, 'a')
+        bitis = time.time() + 5
+        while True:
+            try:
+                fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return self
+            except OSError as e:
+                if e.errno not in (errno.EAGAIN, errno.EACCES) or time.time() > bitis:
+                    raise
+                time.sleep(0.05)
+
+    def __exit__(self, *_):
+        self.f.close()
+
+
+def kaydi_oku(yol):
+    try:
+        with open(yol) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) and isinstance(d.get('servers'), dict) else {'version': 1, 'servers': {}}
+    except (OSError, ValueError):
+        return {'version': 1, 'servers': {}}
+
+
+def kaydi_yaz(yol, d):
+    gecici = yol + '.%d.tmp' % os.getpid()
+    with open(gecici, 'w') as f:
+        json.dump(d, f, ensure_ascii=False, indent=1, sort_keys=True)
+        f.write('\n')
+    os.chmod(gecici, 0o600)
+    os.replace(gecici, yol)
+
+
+def surec_atalari():
+    """pid -> ppid (tek ps çağrısı)."""
+    p = subprocess.run(['ps', '-axo', 'pid=,ppid='], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    ata = {}
+    for satir in p.stdout.decode('ascii', 'replace').split('\n'):
+        q = satir.split()
+        if len(q) == 2 and q[0].isdigit() and q[1].isdigit():
+            ata[int(q[0])] = int(q[1])
+    return ata
+
+
+def altinda(ata, pid, kok):
+    for _ in range(64):
+        if pid == kok:
+            return True
+        if pid <= 1 or pid not in ata:
+            return False
+        pid = ata[pid]
+    return False
+
+
+def acik_claudelar(tm):
+    """Bu tmux sunucusunun bölmelerinde çalışan Claude Code konuşmaları.
+
+    Eşleme: Claude'un ~/.claude/sessions/<pid>.json dosyası (sessionId, cwd, tmux "%N") ve
+    sürecin bu bölmenin pane_pid'inin altında olması (bölme kimliği başka bir tmux sunucusunda da
+    olabilir; süreç ağacı hangisi olduğunu söyler). Devam ettirilen konuşma aynı kimlikle sürer;
+    konuşma içinde kimlik değişirse (/clear, /resume) dosya da değişir, kayıt onu izler.
+    """
+    durumlar = getattr(tm, 'durumlar', None) or {}
+    if not tm.bolmeler or not durumlar:
+        return []
+    ata = surec_atalari()
+    sonuc, gorulen = [], set()
+    for a, d in durumlar.items():
+        if not a.startswith('pid:'):
+            continue
+        sid, cwd, t = d.get('sessionId'), d.get('cwd'), d.get('tmux') or ''
+        if not sid or not cwd or '.' not in t or sid in gorulen:
+            continue
+        bolme = t.rsplit('.', 1)[1]
+        b = tm.bolmeler.get(bolme)
+        if not b or not altinda(ata, int(d.get('pid') or 0), b[0]):
+            continue
+        gorulen.add(sid)
+        sonuc.append({'sid': sid, 'cwd': cwd, 'name': b[1], 'pane': bolme})
+    sonuc.sort(key=lambda x: x['sid'])
+    return sonuc
+
+
+def transkript_yolu(cwd, sid):
+    if not sid or not re.match(r'^[A-Za-z0-9_-]+$', sid):
+        return None
+    yol = os.path.expanduser('~/.claude/projects/%s/%s.jsonl' % (re.sub(r'[^A-Za-z0-9]', '-', cwd or ''), sid))
+    if os.path.isfile(yol):
+        return yol
+    for y in glob.glob(os.path.expanduser('~/.claude/projects/*/%s.jsonl' % sid)):
+        return y
+    return None
+
+
+def transkript_basligi(yol):
+    """Konuşmanın başlığı: son custom-title (/rename), yoksa son ai-title. Dosya sondan
+    parça parça okunur (yalnız başlık satırları çözülür; en çok 256 MB)."""
+    oz, yz = b'"type":"custom-title"', b'"type":"ai-title"'
+    ai = None
+    try:
+        with open(yol, 'rb') as f:
+            f.seek(0, 2)
+            konum = f.tell()
+            artik = b''
+            okunan = 0
+            while konum > 0 and okunan < 256 * 1024 * 1024:
+                n = min(4 * 1024 * 1024, konum)
+                konum -= n
+                f.seek(konum)
+                parca = f.read(n) + artik
+                okunan += n
+                satirlar = parca.split(b'\n')
+                artik = satirlar[0] if konum > 0 else b''
+                for satir in reversed(satirlar[1:] if konum > 0 else satirlar):
+                    if oz in satir or (ai is None and yz in satir):
+                        try:
+                            e = json.loads(satir.decode('utf-8', 'replace'))
+                        except ValueError:
+                            continue
+                        if e.get('type') == 'custom-title' and (e.get('customTitle') or '').strip():
+                            return e['customTitle'].strip()[:200]
+                        if ai is None and e.get('type') == 'ai-title' and (e.get('aiTitle') or '').strip():
+                            ai = e['aiTitle'].strip()[:200]
+    except OSError:
+        return ai
+    return ai
+
+
+def geri_kaydi(tm, anahtar, kayitlar_tamam):
+    """Kaydı güncelle, geri alınabilir konuşmaları döndür. Yalnız tmux listesi başarıyla
+    alındıysa (ya da sunucu yoksa) çalışır: geçici bir tmux hatası "sunucu öldü" sayılmaz."""
+    yol = os.path.join(kayit_dizini(), 'geri.json')
+    with Kilit(yol + '.lock'):
+        d = kaydi_oku(yol)
+        eski = json.dumps(d, sort_keys=True)
+        s = d['servers'].setdefault(anahtar, {})
+        simdi = int(time.time())
+        acik = acik_claudelar(tm) if kayitlar_tamam else None
+        if acik is not None:
+            sunucu = tm.sunucu
+            onceki = s.get('server')
+            canli = s.get('live') or []
+            kapanan = [k for k in (s.get('closed') or []) if simdi - int(k.get('t') or 0) <= 10 * 60]
+            yetim = s.get('restorable') or []
+            acik_kimlik = {k['sid'] for k in acik}
+            if onceki and onceki != sunucu:
+                # Sunucu öldü ya da yeniden başladı: son kayıtta açık olanlar (ve ölümden hemen
+                # önce kapananlar) geri alınabilir.
+                gorulme = int(s.get('seen') or 0)
+                adaylar = canli + [k for k in kapanan if int(k.get('t') or 0) >= gorulme - KAPANIS_PAYI]
+                bilinen = {y['sid'] for y in yetim}
+                for k in adaylar:
+                    if k['sid'] in acik_kimlik or k['sid'] in bilinen:
+                        continue
+                    ty = transkript_yolu(k.get('cwd'), k['sid'])
+                    if not ty:
+                        continue      # hiç mesaj yazılmamış: geri alınacak bir şey yok
+                    bilinen.add(k['sid'])
+                    yetim.append({'sid': k['sid'], 'cwd': k.get('cwd') or '', 'name': k.get('name') or '',
+                                  'title': transkript_basligi(ty) or '', 'lost': gorulme or simdi})
+                kapanan = []
+            else:
+                # Aynı sunucu: kaybolan konuşma bilerek kapatıldı.
+                for k in canli:
+                    if k['sid'] not in acik_kimlik:
+                        kapanan.append(dict(k, t=simdi))
+            # Elle (ya da Tinux'la) yeniden açılan konuşma artık açık: kayıttan düşer.
+            yetim = [y for y in yetim if y['sid'] not in acik_kimlik and simdi - int(y.get('lost') or 0) <= GERI_OMUR]
+            s['server'] = sunucu
+            s['live'] = acik
+            s['closed'] = kapanan
+            s['restorable'] = yetim
+            if sunucu and (json.dumps(s, sort_keys=True) != json.dumps(json.loads(eski)['servers'].get(anahtar), sort_keys=True)
+                           or simdi - int(s.get('seen') or 0) >= GORULDU_YENILE):
+                s['seen'] = simdi
+        if not s:
+            d['servers'].pop(anahtar, None)
+        if json.dumps(d, sort_keys=True) != eski:
+            kaydi_yaz(yol, d)
+        return list(s.get('restorable') or [])
+
+
+def geri_json(yetimler):
+    """Tinux'a giden geri alınabilir satırlar (transkriptin son hâliyle). Geri açılmakta olanlar
+    gizli: açık görünene dek kayıtta kalırlar (claude başlayamazsa ACILIYOR sn sonra yine görünür)."""
+    sonuc = []
+    simdi = time.time()
+    for y in yetimler:
+        if simdi - int(y.get('restoring') or 0) < ACILIYOR:
+            continue
+        ty = transkript_yolu(y.get('cwd'), y['sid'])
+        if not ty:
+            continue
+        try:
+            zaman = int(os.path.getmtime(ty))
+        except OSError:
+            zaman = int(y.get('lost') or 0)
+        cwd = y.get('cwd') or ''
+        sonuc.append({'id': y['sid'], 'name': y.get('name') or '', 'cwd': cwd, 'tool': 'claude',
+                      'project': os.path.basename(cwd.rstrip('/')) or cwd, 'title': y.get('title') or '',
+                      'lost': int(y.get('lost') or 0), 'activity': zaman})
+    return sonuc
+
+
+def geri_al(tm, anahtar, sid):
+    """Konuşmayı geri aç: özgün dizinde yeni bir tmux oturumunda `claude --resume <sid>`
+    (çıkınca yerinde kabuk kalır). Kayıtta "açılıyor" diye işaretlenir; bir sonraki yoklamada
+    açık görününce kayıttan düşer. Çıktı: oturumun adı."""
+    yol = os.path.join(kayit_dizini(), 'geri.json')
+    with Kilit(yol + '.lock'):
+        d = kaydi_oku(yol)
+        s = d['servers'].get(anahtar) or {}
+        y = next((x for x in s.get('restorable') or [] if x.get('sid') == sid), None)
+        # Zaten açıldı mı (iki tık, iki Mac)? Açıksa o oturum.
+        if y is not None and time.time() - int(y.get('restoring') or 0) < ACILIYOR:
+            c = {'name': y.get('restoredAs')}
+        else:
+            c = next((x for x in s.get('live') or [] if x.get('sid') == sid), None) if y is None else None
+        if c and c.get('name') and tm.calistir('has-session', '-t', '=' + c['name'])[0] == 0:
+            print(c['name'])
+            return 0
+        if y is None:
+            print('not in the restart record: %s' % sid, file=sys.stderr)
+            return 4
+        cwd = y.get('cwd') or ''
+        if not os.path.isdir(cwd):
+            print('folder no longer exists: %s' % cwd, file=sys.stderr)
+            return 5
+        if not transkript_yolu(cwd, sid):
+            print('transcript not found: %s' % sid, file=sys.stderr)
+            return 5
+        kabuk = os.environ.get('SHELL') or ''
+        if not kabuk:
+            try:
+                import pwd
+                kabuk = pwd.getpwuid(os.getuid()).pw_shell
+            except (ImportError, KeyError):
+                kabuk = '/bin/sh'
+        import shlex
+        komut = 'cd %s && claude --resume %s; exec %s -l' % (shlex.quote(cwd), shlex.quote(sid), shlex.quote(kabuk))
+        args = ['new-session', '-d', '-P', '-F', '#{session_name}', '-c', cwd]
+        ad = y.get('name') or ''
+        if ad and tm.calistir('has-session', '-t', '=' + ad)[0] != 0 and not re.search(r'[:.]', ad):
+            args += ['-s', ad]
+        rc, out, err = tm.calistir(*(args + [kabuk, '-l', '-i', '-c', komut]))
+        if rc != 0:
+            print(err or 'tmux new-session failed', file=sys.stderr)
+            return 6
+        y['restoring'] = int(time.time())
+        y['restoredAs'] = out.strip()
+        kaydi_yaz(yol, d)
+    print(out.strip())
+    return 0
+
+
+def geri_unut(anahtar, sid):
+    """Geri alınabilir kaydı sil (konuşmanın kendisine dokunulmaz)."""
+    yol = os.path.join(kayit_dizini(), 'geri.json')
+    with Kilit(yol + '.lock'):
+        d = kaydi_oku(yol)
+        s = d['servers'].get(anahtar) or {}
+        l = s.get('restorable') or []
+        k = [x for x in l if x.get('sid') != sid and sid != '*']
+        if len(k) != len(l):
+            s['restorable'] = k
+            kaydi_yaz(yol, d)
+    return 0
+
+
+# ---------------------------------------------------------------- sohbet geçmişi
+
+# Claude Code'un oturum kayıtları (~/.claude/projects/<proje>/<oturum>.jsonl), tmux'tan bağımsız:
+# kenar çubuğunun "sohbet geçmişi" listesi. Kayıtlar 80 MB'ı bulabiliyor; dosya hiç baştan sona
+# okunmaz. Baş kısmı (ilk istem, dizin, giriş noktası) dosya başına bir kez, son kısmı (son zaman
+# damgası, başlık) dosya değişince okunur. Sonuç makinede önbellekte (`~/.cache/tinux/sohbet.json`)
+# tutulur; değişmemiş dosyaya (boy + mtime + inode) yeniden bakılmaz. Önbellekte içerikten yalnız
+# başlık ve ilk istemin ilk 200 karakteri durur.
+
+GECMIS_BAS = 512 * 1024        # ilk istem için okunan baş
+GECMIS_SON = 1024 * 1024       # son zaman damgası ve başlık için okunan son
+GECMIS_EN_COK = 150            # gönderilen en yeni sohbet sayısı
+GECMIS_SURUM = 1
+# `claude -p` (betikler, ajan şeritleri) sohbet değil: geçmişte gösterilmez.
+GECMIS_GIZLI_GIRIS = ('sdk-cli', 'sdk-ts', 'sdk-py', 'mcp')
+ISO_RE = re.compile(r'^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)')
+
+
+def iso_epoch(s):
+    """'2026-12-09T18:20:35.276Z' → epoch sn (UTC); okunamazsa None."""
+    m = ISO_RE.match(s or '')
+    if not m:
+        return None
+    import calendar
+    try:
+        return int(calendar.timegm(tuple(int(x) for x in m.groups()) + (0, 0, 0)))
+    except (ValueError, OverflowError):
+        return None
+
+
+def gercek_istem(e):
+    """Kullanıcının yazdığı metin (komut sarmalayıcısı, araç sonucu, meta değil); yoksa ''."""
+    if e.get('type') != 'user' or e.get('isMeta') or e.get('isSidechain'):
+        return ''
+    c = (e.get('message') or {}).get('content')
+    if isinstance(c, list):
+        c = ' '.join(x.get('text', '') for x in c if isinstance(x, dict) and x.get('type') == 'text')
+    if not isinstance(c, str):
+        return ''
+    c = c.strip()
+    if not c or c.startswith('<') or c.startswith('[Request interrupted'):
+        return ''
+    return ' '.join(c.split())[:200]
+
+
+def gecmis_bas(f, boy):
+    """Dosyanın başından: ilk gerçek istem, dizin, giriş noktası, ilk zaman damgası."""
+    f.seek(0)
+    ham = f.read(min(boy, GECMIS_BAS))
+    tam = boy <= GECMIS_BAS
+    satirlar = ham.split(b'\n')
+    if not tam:
+        satirlar = satirlar[:-1]          # yarım son satır
+    r = {'first': '', 'cwd': '', 'ep': '', 'start': None, 'ai': '', 'custom': '', 'reply': False}
+    for satir in satirlar:
+        if not satir.strip():
+            continue
+        try:
+            e = json.loads(satir.decode('utf-8', 'replace'))
+        except ValueError:
+            continue
+        if not isinstance(e, dict):
+            continue
+        t = e.get('type')
+        if not r['cwd'] and e.get('cwd'):
+            r['cwd'] = e['cwd']
+        if not r['ep'] and e.get('entrypoint'):
+            r['ep'] = e['entrypoint']
+        if r['start'] is None and t in ('user', 'assistant'):
+            r['start'] = iso_epoch(e.get('timestamp'))
+        if t == 'assistant' and not e.get('isSidechain'):
+            r['reply'] = True
+        if t == 'ai-title' and (e.get('aiTitle') or '').strip():
+            r['ai'] = e['aiTitle'].strip()[:200]
+        if t == 'custom-title' and (e.get('customTitle') or '').strip():
+            r['custom'] = e['customTitle'].strip()[:200]
+        if not r['first']:
+            r['first'] = gercek_istem(e)
+        if r['first'] and r['cwd'] and r['ep'] and r['reply']:
+            break
+    r['tam'] = tam
+    return r
+
+
+def gecmis_son(f, boy, baslangic=0):
+    """Dosyanın sonundan (en çok GECMIS_SON bayt, `baslangic`tan önce değil): son kullanıcı /
+    asistan zaman damgası ve son başlıklar. Yalnız aday satırlar çözülür."""
+    bas = max(baslangic, boy - GECMIS_SON, 0)
+    f.seek(bas)
+    ham = f.read(boy - bas)
+    satirlar = ham.split(b'\n')
+    if bas > 0 and bas != baslangic:
+        satirlar = satirlar[1:]           # yarım ilk satır
+    r = {'last': None, 'ai': '', 'custom': '', 'reply': False}
+    for satir in reversed(satirlar):
+        if r['last'] is not None and r['ai'] and r['custom']:
+            break
+        aday_zaman = r['last'] is None and (b'"type":"user"' in satir or b'"type":"assistant"' in satir)
+        aday_baslik = (not r['ai'] and b'"type":"ai-title"' in satir) or \
+            (not r['custom'] and b'"type":"custom-title"' in satir)
+        if not (aday_zaman or aday_baslik):
+            continue
+        try:
+            e = json.loads(satir.decode('utf-8', 'replace'))
+        except ValueError:
+            continue
+        if not isinstance(e, dict):
+            continue
+        t = e.get('type')
+        if aday_zaman and t in ('user', 'assistant') and not e.get('isSidechain'):
+            z = iso_epoch(e.get('timestamp'))
+            if z is not None:
+                r['last'] = z
+                r['reply'] = r['reply'] or t == 'assistant'
+        if t == 'ai-title' and not r['ai'] and (e.get('aiTitle') or '').strip():
+            r['ai'] = e['aiTitle'].strip()[:200]
+        if t == 'custom-title' and not r['custom'] and (e.get('customTitle') or '').strip():
+            r['custom'] = e['customTitle'].strip()[:200]
+    return r
+
+
+def gecmis_onbellek_yolu():
+    return os.path.join(os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache'), 'tinux', 'sohbet.json')
+
+
+def gecmis_tara():
+    """Bütün oturum kayıtlarının özeti: {yol: kayıt}. Önbellekten; değişen dosya yeniden okunur
+    (büyüdüyse yalnız yeni kısmı, en çok GECMIS_SON)."""
+    yol = gecmis_onbellek_yolu()
+    try:
+        with open(yol) as f:
+            eski = json.load(f)
+        if eski.get('version') != GECMIS_SURUM or not isinstance(eski.get('files'), dict):
+            eski = {}
+    except (OSError, ValueError):
+        eski = {}
+    onceki = eski.get('files') or {}
+    yeni = {}
+    degisti = False
+    kok = os.path.expanduser('~/.claude/projects')
+    try:
+        projeler = os.listdir(kok)
+    except OSError:
+        projeler = []
+    for p in projeler:
+        pd = os.path.join(kok, p)
+        try:
+            adlar = os.listdir(pd)
+        except OSError:
+            continue
+        for ad in adlar:
+            # Yalnız proje klasörünün kendi kayıtları: <oturum>/subagents/ altındakiler alt ajan.
+            if not ad.endswith('.jsonl') or ad.startswith('agent-'):
+                continue
+            ty = os.path.join(pd, ad)
+            try:
+                st = os.stat(ty)
+            except OSError:
+                continue
+            k = onceki.get(ty)
+            imza = [st.st_size, int(st.st_mtime), st.st_ino]
+            if k and k.get('sig') == imza:
+                yeni[ty] = k
+                continue
+            degisti = True
+            try:
+                with open(ty, 'rb') as f:
+                    if k and k.get('sig') and k['sig'][2] == st.st_ino and st.st_size >= k['sig'][0] \
+                            and k['sig'][0] > GECMIS_BAS and 'first' in k:
+                        # Aynı dosya büyüdü (ya da yalnız mtime değişti) ve baş zaten tamdı: yalnız
+                        # yeni kısım. Küçük dosya baştan okunur (ilk istem sonradan yazılmış olabilir).
+                        s = gecmis_son(f, st.st_size, k['sig'][0] if st.st_size > k['sig'][0] else 0)
+                        k = dict(k)
+                    else:
+                        k = gecmis_bas(f, st.st_size)
+                        s = gecmis_son(f, st.st_size)
+            except OSError:
+                continue
+            if s['last'] is not None:
+                k['last'] = max(s['last'], k.get('last') or 0)
+            if s['ai']:
+                k['ai'] = s['ai']
+            if s['custom']:
+                k['custom'] = s['custom']
+            k['reply'] = bool(k.get('reply') or s['reply'])
+            k['id'] = ad[:-6]
+            k['sig'] = imza
+            yeni[ty] = k
+    if degisti or set(yeni) != set(onceki):
+        try:
+            os.makedirs(os.path.dirname(yol), mode=0o700, exist_ok=True)
+            kaydi_yaz(yol, {'version': GECMIS_SURUM, 'files': yeni})
+        except OSError as e:
+            print('history cache: %s' % e, file=sys.stderr)
+    return yeni
+
+
+def gecmis_json(en_cok=GECMIS_EN_COK):
+    """Kenar çubuğuna giden sohbet geçmişi: en yeni üstte. Boş oturumlar (hiç istem yazılmamış ya
+    da yanıt gelmemiş), `claude -p` oturumları ve aynı kimliğin ikinci kopyası gösterilmez."""
+    sonuc = {}
+    for k in gecmis_tara().values():
+        if (k.get('ep') or '') in GECMIS_GIZLI_GIRIS:
+            continue
+        baslik = k.get('custom') or k.get('ai') or ''
+        if not k.get('reply') or not (k.get('first') or baslik):
+            continue
+        son = k.get('last') or k.get('start')
+        if not son:
+            continue
+        sid = k['id']
+        if sid in sonuc and sonuc[sid]['last'] >= son:
+            continue
+        cwd = k.get('cwd') or ''
+        sonuc[sid] = {'id': sid, 'cwd': cwd, 'project': os.path.basename(cwd.rstrip('/')) or cwd,
+                      'title': baslik, 'prompt': k.get('first') or '',
+                      'start': k.get('start') or son, 'last': son}
+    return sorted(sonuc.values(), key=lambda x: -x['last'])[:en_cok]
+
+
+def acik_sohbetler(tm):
+    """tmux oturumu adı → o oturumun bölmelerinde açık Claude konuşmalarının kimlikleri."""
+    harita = {}
+    for k in acik_claudelar(tm):
+        harita.setdefault(k['name'], []).append(k['sid'])
+    return harita
+
+
+def kabuk_yolu():
+    kabuk = os.environ.get('SHELL') or ''
+    if not kabuk:
+        try:
+            import pwd
+            kabuk = pwd.getpwuid(os.getuid()).pw_shell
+        except (ImportError, KeyError):
+            kabuk = '/bin/sh'
+    return kabuk
+
+
+def sohbet_ac(tm, anahtar, sid):
+    """Geçmişteki bir sohbeti aç. Bu tmux sunucusunda zaten açıksa o oturumun adı; yeniden
+    başlatma kaydındaysa `geri_al`; değilse kaydın dizininde yeni tmux oturumunda
+    `claude --resume <id>` (çıkınca yerinde kabuk kalır). Çıktı: oturumun adı."""
+    if not re.match(r'^[A-Za-z0-9_-]+$', sid or ''):
+        print('bad session id: %s' % sid, file=sys.stderr)
+        return 2
+    try:
+        topla(tm)
+    except RuntimeError:
+        pass
+    for k in acik_claudelar(tm):
+        if k['sid'] == sid:
+            # O konuşmanın bölmesi oturumda öne gelsin (oturumun başka penceresinde olabilir).
+            tm.calistir('select-window', '-t', k['pane'], ';', 'select-pane', '-t', k['pane'])
+            print(k['name'])
+            return 0
+    d = kaydi_oku(os.path.join(kayit_dizini(), 'geri.json'))
+    if any(y.get('sid') == sid for y in (d['servers'].get(anahtar) or {}).get('restorable') or []):
+        return geri_al(tm, anahtar, sid)
+    ty = transkript_yolu('', sid)
+    if not ty:
+        print('transcript not found: %s' % sid, file=sys.stderr)
+        return 5
+    try:
+        with open(ty, 'rb') as f:
+            cwd = gecmis_bas(f, os.path.getsize(ty))['cwd']
+    except OSError as e:
+        print(str(e), file=sys.stderr)
+        return 5
+    if not cwd or not os.path.isdir(cwd):
+        print('folder no longer exists: %s' % (cwd or '?'), file=sys.stderr)
+        return 5
+    import shlex
+    kabuk = kabuk_yolu()
+    komut = 'cd %s && claude --resume %s; exec %s -l' % (shlex.quote(cwd), shlex.quote(sid), shlex.quote(kabuk))
+    taban = re.sub(r'[^A-Za-z0-9_-]+', '-', os.path.basename(cwd.rstrip('/'))).strip('-')[:24] or 'claude'
+    ad = taban
+    for i in range(2, 100):
+        if tm.calistir('has-session', '-t', '=' + ad)[0] != 0:
+            break
+        ad = '%s-%d' % (taban, i)
+    rc, out, err = tm.calistir('new-session', '-d', '-P', '-F', '#{session_name}', '-c', cwd, '-s', ad,
+                               kabuk, '-l', '-i', '-c', komut)
+    if rc != 0:
+        print(err or 'tmux new-session failed', file=sys.stderr)
+        return 6
+    print(out.strip())
+    return 0
+
+
 # ---------------------------------------------------------------- tmux dışı Ghostty bölmeleri
 
 def tinux_ssh_hedefleri():
@@ -709,6 +1322,8 @@ def ghostty_bolmeleri():
                 CLAUDE_DURUM.get(d.get('status')), 'idle' if d else ('busy' if cpu > 5 else 'idle'))
             k['cwd'] = d.get('cwd') or k['cwd']
             k['input'] = tur_zamani(d)
+            if d.get('sessionId'):
+                k['claude'] = [d['sessionId']]
             if sahip(durumlar, d):
                 k['agents'] = alt_ajanlar(d.get('cwd'), d.get('sessionId'))
             oz = transkript_ozeti(d.get('cwd'), d.get('sessionId'))
@@ -731,8 +1346,9 @@ ARAC_JSON = {'kabuk': 'shell'}
 DURUM_JSON = {'meşgul': 'busy', 'onay?': 'waiting', 'boşta': 'idle', 'çalışan': 'running'}
 
 
-def json_yaz(kayitlar, bolmeler):
+def json_yaz(kayitlar, bolmeler, geri=None, gecmis=None, sohbetler=None):
     cikti = []
+    sohbetler = sohbetler or {}
     for k in kayitlar:
         cikti.append({
             'kind': 'tmux', 'id': k.uyeler[0]['id'], 'name': k.ad, 'target': k.hedef(),
@@ -742,10 +1358,16 @@ def json_yaz(kayitlar, bolmeler):
             'state': DURUM_JSON.get(k.durum, k.durum), 'model': k.model, 'ctx': k.ctx,
             'project': k.proje, 'cwd': k.dizin, 'title': k.baslik, 'prompt': k.istem,
             'activity': k.hareket, 'created': k.acilis, 'tty': '', 'pid': 0,
-            'input': k.girdi, 'agents': k.ajanlar})
+            'input': k.girdi, 'agents': k.ajanlar,
+            'claude': sorted({s for u in k.uyeler for s in sohbetler.get(u['name'], [])})})
     cikti.extend(bolmeler)
-    json.dump({'host': os.uname()[1], 'now': int(time.time()), 'tmux': TMUX,
-               'sessions': cikti}, sys.stdout, ensure_ascii=False)
+    rapor = {'host': os.uname()[1], 'now': int(time.time()), 'tmux': TMUX,
+             'home': os.path.expanduser('~'), 'sessions': cikti}
+    if geri is not None:
+        rapor['restorable'] = geri
+    if gecmis is not None:
+        rapor['history'] = gecmis
+    json.dump(rapor, sys.stdout, ensure_ascii=False)
     sys.stdout.write('\n')
 
 
@@ -760,6 +1382,16 @@ def ana():
     ap.add_argument('--json', action='store_true', help='write the JSON list and exit (default)')
     ap.add_argument('--ghostty', action='store_true', help='also list Ghostty/Tinux panes outside tmux (macOS)')
     ap.add_argument('--check', action='store_true', help='print tmux/python versions as JSON and exit')
+    ap.add_argument('--no-record', action='store_true',
+                    help="don't read or update the restart record (no 'restorable' in the JSON)")
+    ap.add_argument('--restore', metavar='SESSION_ID',
+                    help='resume a conversation from the restart record in a new tmux session; prints its name')
+    ap.add_argument('--dismiss', metavar='SESSION_ID', help="drop a conversation from the restart record ('*': all)")
+    ap.add_argument('--history', action='store_true',
+                    help="add 'history': Claude Code conversations from ~/.claude/projects, newest first")
+    ap.add_argument('--open-chat', metavar='SESSION_ID',
+                    help='open a conversation from the history: its tmux session if open, else a new one '
+                         'running claude --resume; prints the session name')
     a = ap.parse_args()
     if a.check:
         v = None
@@ -776,20 +1408,46 @@ def ana():
         print('tmux not found', file=sys.stderr)
         return 3
     tm = Tmux(a.socket, a.socket_path)
+    anahtar = soket_anahtari(a)
+    if a.dismiss:
+        return geri_unut(anahtar, a.dismiss)
+    if a.restore:
+        return geri_al(tm, anahtar, a.restore)
+    if a.open_chat:
+        return sohbet_ac(tm, anahtar, a.open_chat)
     global JSON_KIP
     JSON_KIP = True
+    tamam = True
     try:
         kayitlar, _ = topla(tm)
     except RuntimeError as e:
         print('tmux: %s' % e, file=sys.stderr)
         kayitlar = []
+        tamam = False
+    geri = None
+    if not a.no_record:
+        try:
+            geri = geri_json(geri_kaydi(tm, anahtar, tamam))
+        except Exception as e:      # kayıt listeyi düşürmesin
+            print('restart record: %s' % e, file=sys.stderr)
     bolmeler = []
     if a.ghostty and sys.platform == 'darwin':
         try:
             bolmeler = ghostty_bolmeleri()
         except Exception as e:      # tarama listeyi düşürmesin
             print('ghostty scan: %s' % e, file=sys.stderr)
-    json_yaz(sorted(kayitlar, key=lambda k: -k.hareket), bolmeler)
+    sohbetler = {}
+    try:
+        sohbetler = acik_sohbetler(tm) if tamam else {}
+    except Exception as e:
+        print('open chats: %s' % e, file=sys.stderr)
+    gecmis = None
+    if a.history:
+        try:
+            gecmis = gecmis_json()
+        except Exception as e:      # geçmiş listeyi düşürmesin
+            print('history: %s' % e, file=sys.stderr)
+    json_yaz(sorted(kayitlar, key=lambda k: -k.hareket), bolmeler, geri, gecmis, sohbetler)
     return 0
 
 

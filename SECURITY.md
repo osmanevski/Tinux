@@ -28,11 +28,14 @@ problems. Include the Tinux version (`tinux version`), macOS/iOS version and ste
 
 ## Remote machines
 
-- The sidebar runs a small Python helper on each machine by piping it to `python3 -` over ssh. Nothing
-  is written to the machine for this.
+- The sidebar runs a small Python helper on each machine by piping it to `python3 -` over ssh. The
+  only thing it writes there is the restart record, `~/.local/state/tinux/geri.json` (mode 600): the
+  session ids, working directories, tmux session names and titles of the Claude Code conversations
+  open in tmux, so they can be resumed after a reboot. No conversation content; delete the file to
+  forget it.
 - Files dropped on a remote pane are copied over the same ssh path to
-  `~/.cache/tinux/birakilan/<timestamp>/` on that machine; drops older than 7 days are deleted on
-  the next upload. Logs record counts and sizes, not file names.
+  `~/.cache/tinux/birakilan/<timestamp>/` on that machine (unpacked into a hidden `.part` folder
+  first, renamed when complete); drops older than 7 days are deleted on the next upload. Logs record counts and sizes, not file names.
 - Settings → Machines → "Test connection" only runs read-only checks (ssh login, `tmux`, `python3`,
   `tinux` version).
 

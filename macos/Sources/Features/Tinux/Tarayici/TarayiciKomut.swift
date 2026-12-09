@@ -69,7 +69,7 @@ enum TarayiciKomut {
     }
 
     /// Tinux dünyasındaki kütüphaneyi çağır.
-    static func js(_ p: TarayiciPanel, _ ad: String, _ a: [String: Any]) async throws -> Any? {
+    static func js(_ p: TarayiciSekme, _ ad: String, _ a: [String: Any]) async throws -> Any? {
         guard let w = p.web else { throw Hata(String(localized: "no page")) }
         let r: Any?
         do {
@@ -88,21 +88,21 @@ enum TarayiciKomut {
 
     /// Değiştiren bir komuttan sonra sayfanın oturmasını bekle: gezinme başladıysa bitmesini
     /// (en çok `tavan` sn), başlamadıysa kısa bir an.
-    private static func otur(_ p: TarayiciPanel, tavan: Double = 10) async {
+    private static func otur(_ p: TarayiciSekme, tavan: Double = 10) async {
         await uyku(0.15)
         let son = Date().addingTimeInterval(tavan)
         while p.web?.isLoading == true && Date() < son { await uyku(0.1) }
     }
 
     /// Gezinmenin bitmesini bekle (didFinish ya da hata).
-    private static func yuklemeyiBekle(_ p: TarayiciPanel, _ no0: Int, _ sure: Double) async throws {
+    private static func yuklemeyiBekle(_ p: TarayiciSekme, _ no0: Int, _ sure: Double) async throws {
         let son = Date().addingTimeInterval(sure)
         while p.yuklemeNo == no0 && Date() < son { await uyku(0.05) }
         if p.yuklemeNo == no0 { throw Hata(String(localized: "page did not load within \(Int(sure)) s (still loading; wait for it with `wait --load load`)")) }
         if let h = p.sonYuklemeHatasi { throw Hata(String(localized: "failed to load: \(h)")) }
     }
 
-    private static func sayfaSatiri(_ p: TarayiciPanel) -> String {
+    private static func sayfaSatiri(_ p: TarayiciSekme) -> String {
         let t = p.web?.title ?? ""
         let u = p.web?.url?.absoluteString ?? "about:blank"
         return t.isEmpty ? u : "\(t)\n\(u)"
@@ -143,10 +143,12 @@ enum TarayiciKomut {
         let acan = ["open", "navigate", "goto"].contains(cmd)
         let h = y.hedef(caller, kaynak, tab: tab, olustur: acan)
         if let n = h.not { uyarilar.append(n) }
-        guard let p = h.panel else { throw Hata(h.not ?? String(localized: "no browser")) }
+        guard let p = h.sekme else { throw Hata(h.not ?? String(localized: "no browser")) }
         p.sonKullanim = Date()
+        // Panel gizliyse gösterilir; sekme arka plandaysa öyle kalır (ajan başka sekmeyi sürerken
+        // kullanıcının baktığı sayfa değişmez).
         if !["close", "quit", "exit", "console", "errors", "url", "title"].contains(cmd), !p.acik {
-            p.goster(odakla: false)
+            p.panel?.goster(odakla: false)
         }
 
         var r: [String: Any]
@@ -261,7 +263,7 @@ enum TarayiciKomut {
             guard let w = p.web else { throw Hata(String(localized: "no page")) }
             if let a = args.first, let v = Double(a.replacingOccurrences(of: "%", with: "")) {
                 w.pageZoom = v > 5 ? v / 100 : v
-                p.guncelle()
+                p.panel?.guncelle()
             }
             r = ["text": "\(Int((w.pageZoom * 100).rounded()))%"]
 
@@ -283,7 +285,7 @@ enum TarayiciKomut {
         return r
     }
 
-    private static func snapshot(_ p: TarayiciPanel, _ o: [String: Any]) async throws -> (text: String, data: [String: Any]) {
+    private static func snapshot(_ p: TarayiciSekme, _ o: [String: Any]) async throws -> (text: String, data: [String: Any]) {
         var a: [String: Any] = ["etkilesimli": bayrak(o, "interactive"), "sikistir": bayrak(o, "compact")]
         if let d = ops(o, "depth"), let n = Int(d) { a["derinlik"] = n }
         if let s = ops(o, "selector") { a["secici"] = s }
@@ -299,7 +301,7 @@ enum TarayiciKomut {
                                      "snapshot": m, "refs": t["refSayisi"] ?? 0])
     }
 
-    private static func bekle(_ p: TarayiciPanel, _ args: [String], _ o: [String: Any]) async throws -> [String: Any] {
+    private static func bekle(_ p: TarayiciSekme, _ args: [String], _ o: [String: Any]) async throws -> [String: Any] {
         let sure = zamanAsimi(o, 10)
         let bas = Date()
         let son = bas.addingTimeInterval(sure)
@@ -376,7 +378,7 @@ enum TarayiciKomut {
         return s.range(of: re, options: .regularExpression) != nil || s.range(of: String(re.dropFirst().dropLast()), options: .regularExpression) != nil
     }
 
-    private static func sayfaKosulu(_ p: TarayiciPanel, _ f: String) async throws -> Bool {
+    private static func sayfaKosulu(_ p: TarayiciSekme, _ f: String) async throws -> Bool {
         guard let w = p.web else { return false }
         // eval() yok: CSP'si unsafe-eval'e izin vermeyen sitelerde çalışmıyordu. İfade gövdeye
         // doğrudan yazılır; callAsyncJavaScript tarayıcının kendisinden gelir, CSP'ye takılmaz.
@@ -385,7 +387,7 @@ enum TarayiciKomut {
         return (r as? Bool) ?? false
     }
 
-    private static func get(_ p: TarayiciPanel, _ args: [String]) async throws -> [String: Any] {
+    private static func get(_ p: TarayiciSekme, _ args: [String]) async throws -> [String: Any] {
         guard let ne = args.first?.lowercased() else { throw Hata(String(localized: "get title|url|text|html|value|attr|count|box|styles [selector]")) }
         switch ne {
         case "title": return ["text": p.web?.title ?? "", "data": p.web?.title ?? ""]
@@ -404,7 +406,7 @@ enum TarayiciKomut {
         }
     }
 
-    private static func bul(_ p: TarayiciPanel, _ args: [String], _ o: [String: Any]) async throws -> [String: Any] {
+    private static func bul(_ p: TarayiciSekme, _ args: [String], _ o: [String: Any]) async throws -> [String: Any] {
         guard args.count >= 2 else { throw Hata(String(localized: "find role|text|label|placeholder|alt|title|testid|first|last <value> [action] [value]  ·  find nth <n> <selector> [action]")) }
         var a: [String: Any] = ["tur": args[0].lowercased(), "tam": bayrak(o, "exact")]
         var kalan: ArraySlice<String>
@@ -450,7 +452,7 @@ enum TarayiciKomut {
     }
 
     /// `eval`: sayfanın kendi dünyasında, sayfanın yetkisiyle (bilinen ve istenen yetki).
-    private static func degerlendir(_ p: TarayiciPanel, _ kod: String) async throws -> [String: Any] {
+    private static func degerlendir(_ p: TarayiciSekme, _ kod: String) async throws -> [String: Any] {
         guard let w = p.web else { throw Hata(String(localized: "no page")) }
         // eval() kullanılmaz (sitenin CSP'si unsafe-eval'i yasaklıyorsa çalışmıyordu). Kod önce
         // ifade olarak gövdeye yazılır; sözdizimi uymazsa (deyimler) betik olarak değerlendirilir
@@ -495,15 +497,15 @@ enum TarayiciKomut {
         }
     }
 
-    private static func ekranGoruntusu(_ p: TarayiciPanel, _ o: [String: Any]) async throws -> [String: Any] {
+    private static func ekranGoruntusu(_ p: TarayiciSekme, _ o: [String: Any]) async throws -> [String: Any] {
         guard let w = p.web else { throw Hata(String(localized: "no page")) }
         p.konteyner?.layoutSubtreeIfNeeded()
-        if p.bassiz { p.layoutSubtreeIfNeeded() }
+        if p.bassiz { p.panel?.layoutSubtreeIfNeeded() }
         guard w.bounds.width > 1, w.bounds.height > 1 else { throw Hata(String(localized: "browser is not visible (width 0)")) }
         let c = WKSnapshotConfiguration()
         c.afterScreenUpdates = true
         let img: NSImage
-        do { img = try await w.takeSnapshot(configuration: c) } catch {
+        do { img = try await p.gorunurken { try await w.takeSnapshot(configuration: c) } } catch {
             throw Hata(String(localized: "could not take a screenshot: \(error.localizedDescription)"))
         }
         guard let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil),
@@ -518,31 +520,42 @@ enum TarayiciKomut {
 
     // MARK: tab
 
+    /// Çağıranın seçimini kaydet: kendi panelindeki sekme etkin yapılır (etkin sekmeyi izler), başka
+    /// paneldeki sekme ayrıca hatırlanır.
+    private static func secimiKaydet(_ y: TarayiciEv, _ s: TarayiciSekme, _ caller: [String: Any], _ kaynak: TarayiciKaynak) {
+        let anahtar = TarayiciYonetici.cagiranAnahtari(caller, kaynak)
+        let kendi = y.cagiranPaneli(caller, kaynak)
+        if let kendi, s.panel === kendi { y.secim[anahtar] = nil } else { y.secim[anahtar] = s.no }
+        s.sonKullanim = Date()
+    }
+
     private static func sekme(_ args: [String], _ o: [String: Any], _ caller: [String: Any], _ kaynak: TarayiciKaynak,
                               _ tab: String?, _ uyarilar: inout [String]) async throws -> [String: Any] {
         let y = ev
         let alt = args.first?.lowercased() ?? "list"
         switch alt {
         case "list", "ls":
-            let secili = y.hedef(caller, kaynak, tab: tab, olustur: false).panel
+            let secili = y.hedef(caller, kaynak, tab: tab, olustur: false).sekme
             let l = y.tumu
-            if l.isEmpty { return ["text": String(localized: "(no browsers)"), "data": [] as [Any]] }
-            let satir = l.map { p -> String in
-                let pencere = y.yerTanimi(p)
-                let et = p.etiket.map { " [\($0)]" } ?? ""
-                return "\(p === secili ? "*" : " ") \(p.ad)\(et)  \(p.acik ? String(localized: "shown") : String(localized: "hidden"))  \(p.web?.title ?? "")  \(p.web?.url?.absoluteString ?? "about:blank")  (\(pencere))"
+            if l.isEmpty { return ["text": String(localized: "(no browser tabs)"), "data": [] as [Any]] }
+            func durum(_ s: TarayiciSekme) -> String {
+                !s.acik ? String(localized: "hidden") : (s.etkin ? String(localized: "shown") : String(localized: "background"))
+            }
+            let satir = l.map { s -> String in
+                let et = s.etiket.map { " [\($0)]" } ?? ""
+                return "\(s === secili ? "*" : " ") \(s.ad)\(et)  \(durum(s))  \(s.web?.title ?? "")  \(s.web?.url?.absoluteString ?? "about:blank")  (\(y.yerTanimi(s)))"
             }
             let data: [[String: Any]] = l.map { ["id": $0.ad, "label": $0.etiket ?? NSNull(), "open": $0.acik,
-                                                 "title": $0.web?.title ?? "", "url": $0.web?.url?.absoluteString ?? "",
-                                                 "current": $0 === secili] }
+                                                 "active": $0.etkin, "title": $0.web?.title ?? "",
+                                                 "url": $0.web?.url?.absoluteString ?? "", "current": $0 === secili,
+                                                 "window": y.yerTanimi($0)] }
             return ["text": satir.joined(separator: "\n"), "data": data]
         case "new":
             let r = y.yeniSekme(caller, kaynak)
             if let n = r.not { uyarilar.append(n) }
-            guard let p = r.panel else { throw Hata(r.not ?? String(localized: "could not open")) }
-            if let e = ops(o, "label") { p.etiket = e; p.guncelle() }
-            y.secim[TarayiciYonetici.cagiranAnahtari(caller, kaynak)] = p.no
-            p.sonKullanim = Date()
+            guard let p = r.sekme else { throw Hata(r.not ?? String(localized: "could not open")) }
+            if let e = ops(o, "label") { p.etiket = e; p.panel?.guncelle() }
+            secimiKaydet(y, p, caller, kaynak)
             if args.count > 1, let u = TarayiciPanel.adresCoz(args[1]) {
                 if let w = localhostUyarisi(u, kaynak) { uyarilar.append(w) }
                 let no0 = p.yuklemeNo
@@ -551,19 +564,24 @@ enum TarayiciKomut {
             }
             return ["text": "\(p.ad)\n\(sayfaSatiri(p))", "browser": p.ad]
         case "close":
-            let p = args.count > 1 ? y.panel(ad: args[1]) : y.hedef(caller, kaynak, tab: tab, olustur: false).panel
-            guard let p else { throw Hata(String(localized: "no browser to close")) }
+            let p = args.count > 1 ? y.sekme(ad: args[1]) : y.hedef(caller, kaynak, tab: tab, olustur: false).sekme
+            guard let p else {
+                if args.count > 1 {
+                    let varOlan = y.tumu.map(\.ad).joined(separator: ", ")
+                    throw Hata(String(localized: "no such browser tab: \(args[1]) (existing: \(varOlan))"))
+                }
+                throw Hata(String(localized: "no browser tab to close"))
+            }
             let ad = p.ad
             y.yokEt(p)
             return ["text": String(localized: "\(ad) closed")]
         default:
-            guard let p = y.panel(ad: args[0]) else {
+            guard let p = y.sekme(ad: args[0]) else {
                 let varOlan = y.tumu.map(\.ad).joined(separator: ", ")
-                throw Hata(String(localized: "no such browser: \(args[0]) (existing: \(varOlan))"))
+                throw Hata(String(localized: "no such browser tab: \(args[0]) (existing: \(varOlan))"))
             }
-            y.secim[TarayiciYonetici.cagiranAnahtari(caller, kaynak)] = p.no
-            p.sonKullanim = Date()
-            if !p.acik { p.goster(odakla: false) }
+            y.sec(p)
+            secimiKaydet(y, p, caller, kaynak)
             return ["text": String(localized: "\(p.ad) selected") + "\n" + sayfaSatiri(p), "browser": p.ad]
         }
     }

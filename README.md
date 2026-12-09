@@ -68,6 +68,12 @@ Machines, or in the config file (`~/.config/tinux/config.json`; full reference i
 - **Test connection** checks the address, ssh login, tmux, python3 and the `tinux` command on the
   machine, and explains failures (unknown host key, refused key, nothing listening on port 22…).
   Tinux never accepts host keys by itself; connect once in Terminal first.
+- **After a reboot** (or whenever the machine's tmux server dies), the Claude Code conversations that
+  were open in tmux come back as dimmed "closed by restart" rows. Click (or Enter) resumes one in a
+  new tmux session in its original folder (`claude --resume <id>`); the × on hover or right-click →
+  Dismiss drops it. Conversations you closed yourself don't come back. The record lives on the
+  machine that runs the sessions (`~/.local/state/tinux/geri.json`) and is kept while Tinux is
+  polling that machine.
 - Nothing is installed on the machine. The session helper is sent over ssh on each poll. Copying
   the `tinux` command there (needed only for the browser bridge) is a separate button that asks
   first.
@@ -104,7 +110,8 @@ Details: [SECURITY.md](SECURITY.md) and the protocol in
 ## Agent browser
 
 A browser panel sits to the right of the terminal (⌥⌘B). It is a normal WebKit view with
-persistent sign-ins, and agents drive it from the shell:
+persistent sign-ins and page tabs (`target=_blank` and ⌘-click open a new tab), and agents drive it
+from the shell:
 
 ```bash
 tinux browser open localhost:3000

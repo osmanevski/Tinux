@@ -11,7 +11,8 @@
 #   TINUX_TAKIM           Apple team id (Developer ID builds; designated requirement)
 #   IMZA_KIMLIGI          signing identity: SHA-1 of the Developer ID Application certificate
 #                         (names with non-ASCII letters break codesign's name lookup)
-#   IMZA_ANAHTARLIK       keychain holding the identity and the notary profile (optional)
+#   IMZA_ANAHTARLIK       keychain holding the identity and the notary profile (optional;
+#                         empty = sign from the login keychain only)
 #   IMZA_PAROLA_DOSYASI   file with that keychain's password (optional; unlocks it)
 #   NOTER                 notarytool keychain profile; empty = no notarization
 #   TINUX_ESKI_KIMLIK     previous bundle id whose preferences/browser data are copied once
@@ -39,6 +40,11 @@ BID=${TINUX_BID:-app.tinux.Tinux}
 TAKIM=${TINUX_TAKIM:-}
 KIMLIK=${IMZA_KIMLIGI:-}
 KC=${IMZA_ANAHTARLIK:-}
+# codesign looks for the identity only in this keychain: with no IMZA_ANAHTARLIK the login
+# keychain, so another keychain on the search list holding the same identity (possibly locked)
+# is never touched.
+IMZA_KC=${KC:-$HOME/Library/Keychains/login.keychain-db}
+IMZA_KC=${IMZA_KC/#\~/$HOME}
 KC_PAROLA=${IMZA_PAROLA_DOSYASI:-}
 NOTER=${NOTER:-}
 AD=Tinux
@@ -49,14 +55,46 @@ OTURUM=${OTURUM_BETIGI:-tinux/oturum}
 grep -q -- "--json" "$OTURUM" || { echo "oturum helper has no --json: $OTURUM" >&2; exit 1; }
 if [ -z "$KIMLIK" ] && [ -n "$NOTER" ]; then echo "NOTER needs IMZA_KIMLIGI (Developer ID)" >&2; exit 1; fi
 
+# 0) Kurulum kuralı (TINUX.md → Kurulum): kurulacak yapı (gerçek paket kimliği) yalnız `tinux`
+#    dalından, temiz ağaçtan derlenir; worktree'si açık iş dallarının hepsi `tinux`'ta olmalı.
+#    Deneme kimliği (TINUX_BID'de "deneme" geçer) denetlenmez. Bilerek geçmek için:
+#    DAL_DENETIMI=0 (hepsi) ya da KALAN_DALLAR="dal1 dal2" (yalnız bu dalların eksiği kabul).
+if [[ "$BID" != *deneme* ]] && [ "${DAL_DENETIMI:-1}" != 0 ]; then
+  DAL=$(git symbolic-ref --short -q HEAD || echo "(ayrık HEAD)")
+  [ "$DAL" = tinux ] || { echo "kurulum yapısı yalnız 'tinux' dalından derlenir (şu an: $DAL)" >&2; exit 1; }
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || {
+    echo "commit'lenmemiş değişiklik var: kurulan yapının commit'i belirsiz olur" >&2; exit 1; }
+  EKSIK=""
+  while read -r ref; do
+    d=${ref#refs/heads/}
+    case " tinux main yayin ${KALAN_DALLAR:-} " in *" $d "*) continue ;; esac
+    n=$(git rev-list --count "refs/heads/tinux..$ref" 2>/dev/null || echo 0)
+    if [ "$n" != 0 ]; then EKSIK="$EKSIK $d($n)"; fi
+  done < <(git worktree list --porcelain | sed -n 's/^branch //p')
+  if [ -n "$EKSIK" ]; then
+    echo "tinux'ta olmayan commit taşıyan açık iş dalları:$EKSIK" >&2
+    echo "önce birleştir; bilerek dışarıda bırakılıyorsa KALAN_DALLAR=\"<dallar>\"" >&2
+    exit 1
+  fi
+fi
+
 # 1) libghostty (Zig; same minor version as minimum_zig_version in build.zig.zon)
 zig build -Doptimize=ReleaseFast -Demit-macos-app=false
 
 # 2) macOS app (clean environment so Nix etc. don't leak in; like macos/build.nu)
+# The previous output is removed first: a failed compile must never be repackaged.
+KAYNAK=macos/build/ReleaseLocal/Ghostty.app
+rm -rf "$KAYNAK"
+XLOG=$(mktemp -t tinux-xcodebuild)
+XKOD=0
 env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin xcodebuild \
   -project macos/Ghostty.xcodeproj -scheme Ghostty -configuration ReleaseLocal \
-  SYMROOT="$KOK/macos/build" -derivedDataPath "$KOK/macos/build/DerivedData" build | grep -E "error:|warning: .*Tinux|BUILD (SUCCEEDED|FAILED)" || true
-KAYNAK=macos/build/ReleaseLocal/Ghostty.app
+  SYMROOT="$KOK/macos/build" -derivedDataPath "$KOK/macos/build/DerivedData" build > "$XLOG" 2>&1 || XKOD=$?
+grep -E "error:|warning: .*Tinux|BUILD (SUCCEEDED|FAILED)" "$XLOG" || true
+if [ "$XKOD" != 0 ] || ! grep -q "BUILD SUCCEEDED" "$XLOG"; then
+  echo "xcodebuild failed (exit $XKOD); full log: $XLOG" >&2; exit 1
+fi
+rm -f "$XLOG"
 [ -x "$KAYNAK/Contents/MacOS/ghostty" ] || { echo "no build output" >&2; exit 1; }
 
 # 3) Package as Tinux
@@ -156,9 +194,9 @@ if [ -n "$KIMLIK" ]; then
   if [ -n "$TAKIM" ]; then
     GEREK=(-r="designated => anchor apple generic and identifier \"$BID\" and certificate leaf[subject.OU] = \"$TAKIM\"")
   fi
-  codesign --force --options runtime --timestamp -s "$KIMLIK" "$SP"
+  codesign --force --options runtime --timestamp --keychain "$IMZA_KC" -s "$KIMLIK" "$SP"
   codesign --force --options runtime --timestamp --entitlements macos/Ghostty.entitlements \
-    -s "$KIMLIK" "${GEREK[@]}" "$APP"
+    --keychain "$IMZA_KC" -s "$KIMLIK" "${GEREK[@]}" "$APP"
 else
   echo "no IMZA_KIMLIGI: ad-hoc signature (this Mac only)" >&2
   codesign --force -s - "$SP"
@@ -187,7 +225,7 @@ if [ "${DMG:-1}" != 0 ]; then
   hdiutil create -quiet -volname "$AD" -srcfolder "$DK" -fs HFS+ -format UDZO -ov "$DMGF"
   rm -rf "$DK"
   if [ -n "$KIMLIK" ]; then
-    codesign --force --timestamp -s "$KIMLIK" "$DMGF"
+    codesign --force --timestamp --keychain "$IMZA_KC" -s "$KIMLIK" "$DMGF"
     if [ -n "$NOTER" ]; then
       xcrun notarytool submit "$DMGF" --keychain-profile "$NOTER" "${NOTER_KC[@]}" --wait
       xcrun stapler staple "$DMGF"
@@ -197,3 +235,7 @@ fi
 lipo -archs "$APP/Contents/MacOS/ghostty"
 shasum -a 256 "$ZIP"
 if [ -f "$DMGF" ]; then shasum -a 256 "$DMGF"; fi
+# Yapının kimliği (kurulum kaydı bundan yazılır; TINUX.md → Kurulum)
+YAPI="$SURUM ($(git rev-list --count HEAD)) $(git rev-parse --short HEAD) dal=$(git symbolic-ref --short -q HEAD || echo ayrik) bid=$BID $(date '+%F %T')"
+echo "$YAPI" > "$DIST/YAPI.txt"
+echo "yapı: $YAPI"

@@ -108,27 +108,38 @@ final class Makine: @unchecked Sendable {
 
     /// Uzak makinede bir kabuk satırı çalıştır (yerelde /bin/sh).
     func kabuk(_ satir: String, girdi: Data? = nil, zaman: TimeInterval = 12) async -> Cikti {
-        if TinuxDemo.etkin && !yerel { return Cikti(kod: 255, out: Data(), err: "demo mode") }
-        if yerel || sahteSoket != nil {
-            return await calistir("/bin/sh", ["-c", satir], girdi: girdi, zaman: zaman)
-        }
-        let h = await sshHedefi()
-        let c = await calistir("/usr/bin/ssh", sshSecenekleri + [h, satir], girdi: girdi, zaman: zaman)
-        if c.kod == 255 { hedefiUnut() }
+        guard let k = await kabukKomutu(satir) else { return Cikti(kod: 255, out: Data(), err: "demo mode") }
+        let c = await calistir(k.yol, k.args, girdi: girdi, zaman: zaman)
+        if c.kod == 255 && !yerel { hedefiUnut() }
         return c
+    }
+
+    /// The process that runs `satir` on this machine (non-interactive ssh if remote; nil in demo
+    /// mode). For callers that stream into it instead of passing a buffer (file drop).
+    /// `-T`: never a pty, even if the user's ssh config says `RequestTTY force` (a pty would mangle
+    /// piped binary input). `akis`: long upload; a saturated link may delay keepalive replies, so
+    /// ~30 s of silence is allowed instead of ~10 s (ssh takes the first value given).
+    func kabukKomutu(_ satir: String, akis: Bool = false) async -> (yol: String, args: [String])? {
+        if TinuxDemo.etkin && !yerel { return nil }
+        if yerel || sahteSoket != nil { return ("/bin/sh", ["-c", satir]) }
+        let uzun = akis ? ["-o", "ServerAliveCountMax=6"] : []
+        return ("/usr/bin/ssh", ["-T"] + uzun + sshSecenekleri + [await sshHedefi(), satir])
     }
 
     // MARK: liste
 
-    func getir() async -> Result<Rapor, Error> {
+    /// `gecmis`: sohbet geçmişi de istensin (`--history`; her yoklamada değil, bkz. Durum).
+    func getir(gecmis: Bool = false) async -> Result<Rapor, Error> {
         if TinuxDemo.etkin, let r = TinuxDemo.rapor(ad.rawValue) { return .success(r) }
         if sahteSoket != nil { return await sahteGetir() }
         let betik = Makine.betik
         let c: Cikti
+        let ek = gecmis ? ["--history"] : []
         if yerel {
-            c = await calistir("/usr/bin/python3", ["-", "--json", "--ghostty"] + tmuxSoketArg, girdi: betik)
+            c = await calistir("/usr/bin/python3", ["-", "--json", "--ghostty"] + ek + tmuxSoketArg, girdi: betik)
         } else {
-            c = await kabuk(Makine.uzakPython + " - --json --ghostty " + tmuxSoketArg.joined(separator: " "), girdi: betik)
+            c = await kabuk(([Makine.uzakPython, "-", "--json", "--ghostty"] + ek + tmuxSoketArg).joined(separator: " "),
+                            girdi: betik)
         }
         guard c.tamam else {
             return .failure(NSError(domain: "oturum", code: Int(c.kod),
@@ -235,6 +246,47 @@ final class Makine: @unchecked Sendable {
                 c.err.isEmpty ? String(localized: "Could not start a session") : c.err]))
         }
         return .success(ad)
+    }
+
+    /// `oturum` betiğini bu makinede başka bir kiple çalıştır (--restore, --dismiss).
+    private func betikCalistir(_ args: [String]) async -> Cikti {
+        if TinuxDemo.etkin { return Cikti(kod: 255, out: Data(), err: "demo mode") }
+        if yerel {
+            return await calistir("/usr/bin/python3", ["-"] + args + tmuxSoketArg, girdi: Makine.betik)
+        }
+        return await kabuk(([Makine.uzakPython, "-"] + (args + tmuxSoketArg).map { sq($0) }).joined(separator: " "),
+                           girdi: Makine.betik)
+    }
+
+    /// Yeniden başlatmada kapanmış konuşmayı geri aç (özgün dizinde yeni tmux oturumu,
+    /// `claude --resume <id>`); oturumun adını döndürür.
+    func geriAc(_ kimlik: String) async -> Result<String, Error> {
+        let c = await betikCalistir(["--restore", kimlik])
+        let ad = String(decoding: c.out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard c.tamam, !ad.isEmpty else {
+            let son = c.err.split(separator: "\n").last.map(String.init) ?? ""
+            return .failure(NSError(domain: "oturum", code: Int(c.kod), userInfo: [NSLocalizedDescriptionKey:
+                son.isEmpty ? String(localized: "Could not resume the conversation") : son]))
+        }
+        return .success(ad)
+    }
+
+    /// Geçmişteki konuşmayı aç (`oturum --open-chat`): bu makinede açıksa onun tmux oturumu,
+    /// değilse kaydın dizininde yeni tmux oturumunda `claude --resume <id>`; oturumun adını döndürür.
+    func sohbetAc(_ kimlik: String) async -> Result<String, Error> {
+        let c = await betikCalistir(["--open-chat", kimlik])
+        let ad = String(decoding: c.out, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard c.tamam, !ad.isEmpty else {
+            let son = c.err.split(separator: "\n").last.map(String.init) ?? ""
+            return .failure(NSError(domain: "oturum", code: Int(c.kod), userInfo: [NSLocalizedDescriptionKey:
+                son.isEmpty ? String(localized: "Could not resume the conversation") : son]))
+        }
+        return .success(ad)
+    }
+
+    /// Geri alınabilir kaydı sil ("*": bu makinedeki hepsi). Konuşmanın kendisine dokunulmaz.
+    func geriUnut(_ kimlik: String) async -> Cikti {
+        await betikCalistir(["--dismiss", kimlik])
     }
 
     /// Oturumu kapat: grubun bağlı üyesi varsa yalnız bağlı olmayan üyeler (oturum aracıyla aynı kural).

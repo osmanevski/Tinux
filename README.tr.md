@@ -101,8 +101,8 @@ Ayrıntı: [SECURITY.md](SECURITY.md) ve protokol
 
 ## Ajan tarayıcısı
 
-Terminalin sağında bir tarayıcı paneli durur (⌥⌘B). Girişleri kalıcı, sıradan bir WebKit
-görünümüdür; ajanlar onu kabuktan sürer:
+Terminalin sağında bir tarayıcı paneli durur (⌥⌘B). Girişleri kalıcı, sayfa sekmeli
+(`target=_blank` ve ⌘-tık yeni sekme açar), sıradan bir WebKit görünümüdür; ajanlar onu kabuktan sürer:
 
 ```bash
 tinux browser open localhost:3000

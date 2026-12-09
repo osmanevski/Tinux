@@ -28,8 +28,13 @@ struct Oturum: Decodable, Hashable {
     var input: Int? = nil
     /// Claude oturumunun alt ajanları (yalnız üst veri). Eski `oturum` sürümlerinde yok.
     var agents: [Ajan]? = nil
+    /// Bu oturumun bölmelerinde açık Claude Code konuşmalarının kimlikleri (sohbet geçmişindeki
+    /// satırı bu oturuma bağlar). Eski `oturum` sürümlerinde yok.
+    var claude: [String]? = nil
 
     var tmuxMu: Bool { kind == "tmux" }
+    /// Yeniden başlatmada kapanmış, geri açılabilir konuşma (bkz. GeriKayit; target = oturum kimliği).
+    var geriMi: Bool { kind == "restore" }
 }
 
 /// Bir alt ajan: `oturum --json` → agents[]. Transkript içeriği yok; ad, durum, zaman.
@@ -57,7 +62,88 @@ struct Rapor: Decodable {
     let host: String
     let now: Int
     let tmux: String
+    /// The helper's home directory there (where dropped files go; absent from older helpers).
+    var home: String? = nil
     let sessions: [Oturum]
+    /// Konuşmalar tmux sunucusu ölünce (yeniden başlatma) kapandı; geri açılabilir. Eski `oturum`
+    /// sürümlerinde yok.
+    var restorable: [GeriKayit]? = nil
+    /// Sohbet geçmişi (`oturum --history`; yalnız istendiğinde gelir, gelmezse önceki liste kalır).
+    var history: [Sohbet]? = nil
+}
+
+/// `oturum --history` → history[]: makinedeki bir Claude Code konuşması (tmux'tan bağımsız;
+/// kaynak `~/.claude/projects/<proje>/<id>.jsonl`). Tık: açıksa o bölme, değilse kaydın dizininde
+/// yeni tmux oturumunda `claude --resume <id>`.
+struct Sohbet: Decodable, Hashable {
+    let id: String              // Claude oturum kimliği
+    let cwd: String
+    let project: String
+    let title: String           // /rename ya da Claude'un verdiği başlık; boş olabilir
+    let prompt: String          // ilk istem
+    let start: Int
+    let last: Int               // kayıttaki son mesajın zamanı (mtime değil)
+}
+
+/// Kenar çubuğunda bir geçmiş satırı.
+struct SohbetSatiri: Identifiable, Hashable {
+    let makine: MakineAdi
+    let yerel: Bool
+    let s: Sohbet
+    /// Son mesaj zamanı, bu Mac'in saatiyle.
+    let sira: Int
+    var bayat = false
+    var id: String { makine.rawValue + "|sohbet:" + s.id }
+
+    var baslik: String {
+        if !s.title.isEmpty { return yolKisalt(s.title) }
+        if !s.prompt.isEmpty { return yolKisalt(s.prompt) }
+        return s.project
+    }
+
+    @MainActor func eslesir(_ q: String) -> Bool {
+        if q.isEmpty { return true }
+        let m = [makine.rawValue, makine.gorunenAd, s.project, s.cwd, s.title, s.prompt, "claude"]
+            .joined(separator: " ").lowercased()
+        return q.lowercased().split(separator: " ").allSatisfy { m.contains($0) }
+    }
+}
+
+/// Geçmişin zaman grupları (sohbet uygulamalarındaki gibi).
+enum ZamanGrubu: Int, CaseIterable {
+    case bugun, dun, buHafta, dahaEski
+
+    var baslik: String {
+        switch self {
+        case .bugun: return String(localized: "Today")
+        case .dun: return String(localized: "Yesterday")
+        case .buHafta: return String(localized: "This week")
+        case .dahaEski: return String(localized: "Older")
+        }
+    }
+
+    static func grup(_ zaman: Int, simdi: Date = Date(), takvim: Calendar = .current) -> ZamanGrubu {
+        let t = Date(timeIntervalSince1970: TimeInterval(zaman))
+        if takvim.isDate(t, inSameDayAs: simdi) || t > simdi { return .bugun }
+        let bugun = takvim.startOfDay(for: simdi)
+        if let dun = takvim.date(byAdding: .day, value: -1, to: bugun), t >= dun { return .dun }
+        if let hafta = takvim.date(byAdding: .day, value: -7, to: bugun), t >= hafta { return .buHafta }
+        return .dahaEski
+    }
+}
+
+/// `oturum --json` → restorable[]: tmux sunucusu öldüğünde açık olan bir Claude Code konuşması
+/// (kayıt oturumların yaşadığı makinede; bkz. `oturum` → geri_kaydi). Tık: özgün dizinde yeni bir
+/// tmux oturumunda `claude --resume <id>`.
+struct GeriKayit: Decodable, Hashable {
+    let id: String              // Claude oturum kimliği
+    let name: String            // eski tmux oturumunun adı
+    let cwd: String
+    var tool: String? = nil
+    var project: String? = nil
+    var title: String? = nil
+    let lost: Int               // tmux sunucusunun en son canlı görüldüğü an
+    let activity: Int           // transkriptin son yazıldığı an
 }
 
 /// A machine's stable id (settings `id`; this Mac: `thisMac.id`, else the host name). Display
@@ -142,7 +228,9 @@ struct Satir: Identifiable, Hashable {
 
     /// Tıklanınca/sürüklenince bağlanabilir mi (tmux) ya da odaklanabilir mi (yerel bölme)?
     var baglanabilir: Bool { o.tmuxMu }
-    var odaklanabilir: Bool { !o.tmuxMu && yerel }
+    var odaklanabilir: Bool { o.kind == "pane" && yerel }
+    /// Yeniden başlatmada kapanmış konuşma: tık onu yeni bir tmux oturumunda geri açar.
+    var geriAlinabilir: Bool { o.geriMi }
 
     var aracAdi: String {
         switch o.tool {
@@ -163,6 +251,7 @@ struct Satir: Identifiable, Hashable {
         switch o.state {
         case "busy", "running": return String(localized: "working")
         case "waiting": return String(localized: "waiting for you")
+        case "ended": return String(localized: "closed by restart")
         default: return String(localized: "idle")
         }
     }

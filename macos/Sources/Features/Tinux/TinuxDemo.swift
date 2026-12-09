@@ -48,7 +48,12 @@ enum TinuxDemo {
             if let istem { x["prompt"] = istem; x["title"] = istem }
             if let ctx { x["ctx"] = ctx; x["model"] = "opus" }
             if let ajanlar { x["agents"] = ajanlar }
+            if arac == "claude" { x["claude"] = ["demo-" + ad] }
             return x
+        }
+        func h(_ kimlik: String, _ proje: String, _ baslik: String, _ istem: String, yas: Int) -> [String: Any] {
+            ["id": kimlik, "cwd": "/home/demo/" + proje, "project": proje, "title": baslik, "prompt": istem,
+             "start": simdi - yas - 1800, "last": simdi - yas]
         }
         let oturumlar: [[String: Any]]
         switch id {
@@ -73,7 +78,29 @@ enum TinuxDemo {
                 o("app", "claude", "idle", "mobile-app", "Fix the dark mode colours", yas: 5400, ctx: 12),
             ]
         }
-        let j: [String: Any] = ["host": id, "now": simdi, "tmux": "/usr/bin/tmux", "sessions": oturumlar]
+        let gun = 86400
+        let gecmis: [[String: Any]]
+        switch id {
+        case "studio":
+            gecmis = [
+                h("demo-api", "api", "Rate limiting for uploads", "Add rate limiting to the upload endpoint", yas: 40),
+                h("demo-website", "website", "Pricing page redesign", "Redesign the pricing page", yas: 300),
+                h("s3", "api", "Flaky auth test", "The login test fails one run in ten, find out why", yas: gun + 4000),
+                h("s4", "infra", "Postgres upgrade plan", "Plan the move from Postgres 15 to 17", yas: 3 * gun),
+                h("s5", "website", "Blog RSS feed", "Add an RSS feed for the blog", yas: 12 * gun),
+            ]
+        case "build-box":
+            gecmis = []
+        default:
+            gecmis = [
+                h("demo-app", "mobile-app", "Dark mode colours", "Fix the dark mode colours", yas: 5400),
+                h("l2", "notes", "Weekly review template", "Make me a weekly review template", yas: 2 * 3600),
+                h("l3", "mobile-app", "Crash on launch (iOS 26)", "The app crashes on launch on iOS 26", yas: gun + 600),
+                h("l4", "dotfiles", "zsh startup time", "Why does my shell take 2 s to start?", yas: 5 * gun),
+                h("l5", "mobile-app", "Push notification setup", "Set up push notifications", yas: 20 * gun),
+            ]
+        }
+        let j: [String: Any] = ["host": id, "now": simdi, "tmux": "/usr/bin/tmux", "sessions": oturumlar, "history": gecmis]
         guard let v = try? JSONSerialization.data(withJSONObject: j) else { return nil }
         return try? JSONDecoder().decode(Rapor.self, from: v)
     }

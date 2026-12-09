@@ -117,11 +117,13 @@ struct SatirKatmaniGorunumu: NSViewRepresentable {
         }
         v.birakildi = { p in d.birak(s, ekranNoktasi: p) }
         v.uzerinde = { u in uzerinde = u }
-        v.suruklenebilir = s.baglanabilir
+        v.suruklenebilir = s.baglanabilir || s.geriAlinabilir
         v.surukleEtiketi = "\(s.makine.rawValue) · \(s.aracAdi) · \(s.proje)"
         v.surukleRengi = s.makine.nsTon
         v.menuYap = { w in SagTikMenu.yap(s, d, w) }
-        v.toolTip = s.baglanabilir
+        v.toolTip = s.geriAlinabilir
+            ? String(localized: "Closed when the machine restarted. Click: resume the conversation in a new tmux session (claude --resume) · ⌥-click: split right · ⌘-click: new tab\nRight-click: dismiss")
+            : s.baglanabilir
             ? String(localized: "Click: open in this pane (brings it forward if open) · ⌥-click: split right · ⌥⇧-click: split down · ⌘-click: new tab\nDrag onto a pane: splits toward the edge you drop on")
             : (s.odaklanabilir ? String(localized: "Click: bring forward") : nil)
         return v
@@ -157,6 +159,18 @@ enum SagTikMenu {
                 ekle(Yer.alt.ad + "  " + String(localized: "(⌥⇧-click)")) { d.ac(s, .alt, pencere: w) }
                 ekle(Yer.sekme.ad + "  " + String(localized: "(⌘-click)")) { d.ac(s, .sekme, pencere: w) }
                 ekle(Yer.pencere.ad) { d.ac(s, .pencere, pencere: w) }
+            }
+        }
+        if s.geriAlinabilir {
+            ekle(String(localized: "Resume here") + "  " + String(localized: "(click)")) { d.ac(s, .yerinde, pencere: w) }
+            ekle(Yer.sag.ad + "  " + String(localized: "(⌥-click)")) { d.ac(s, .sag, pencere: w) }
+            ekle(Yer.alt.ad + "  " + String(localized: "(⌥⇧-click)")) { d.ac(s, .alt, pencere: w) }
+            ekle(Yer.sekme.ad + "  " + String(localized: "(⌘-click)")) { d.ac(s, .sekme, pencere: w) }
+            ekle(Yer.pencere.ad) { d.ac(s, .pencere, pencere: w) }
+            m.addItem(.separator())
+            ekle(String(localized: "Dismiss")) { d.unut(s) }
+            if d.satirlar.filter({ $0.geriAlinabilir && $0.makine == s.makine }).count > 1 {
+                ekle(String(localized: "Dismiss all closed by restart on \(s.makine.gorunenAd)")) { d.unut(s, hepsi: true) }
             }
         }
         if s.odaklanabilir { ekle(String(localized: "Bring forward")) { d.ac(s, pencere: w) } }
